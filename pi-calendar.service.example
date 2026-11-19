@@ -1,0 +1,42 @@
+# Runs Pi Calendar when the Pi starts. Copy it, change the lines marked
+# CHANGE, then install it (README.md, "Install on a Raspberry Pi"):
+#   sudo cp pi-calendar.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now pi-calendar
+[Unit]
+Description=Pi Calendar
+# Waits for Tailscale, since it listens on the Tailscale address.
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+# Keep retrying if Tailscale is slow to come up after a reboot.
+StartLimitIntervalSec=0
+
+[Service]
+# CHANGE: your username, and where you copied Pi Calendar.
+User=pi
+WorkingDirectory=/home/pi/pi-calendar
+ExecStart=/usr/bin/python3 /home/pi/pi-calendar/server.py
+# CHANGE: the Pi's Tailscale address (`tailscale ip -4`), so only your
+# Tailscale devices can reach it. 127.0.0.1 also works if you only use the
+# https address from `tailscale serve`.
+Environment=PI_CAL_HOST=100.x.y.z
+Environment=PI_CAL_PORT=8081
+Environment=PYTHONUNBUFFERED=1
+
+# Optional settings (remove the # to use one). README.md explains each.
+# Uploaded files on an external drive, and the drive's mount point so a
+# locked or unplugged drive never fills the SD card:
+#Environment=PI_CAL_FILES=/mnt/bigdrive/pi-calendar-files
+#Environment=PI_CAL_FILES_DRIVE=/mnt/bigdrive
+# Everyone except the first account (and the Shared folder) on a second drive:
+#Environment=PI_CAL_OTHERS_FILES=/mnt/seconddrive/pi-calendar-files
+#Environment=PI_CAL_OTHERS_FILES_DRIVE=/mnt/seconddrive
+# Daily database backups on a drive:
+#Environment=PI_CAL_BACKUPS=/mnt/bigdrive/pi-calendar-backups
+#Environment=PI_CAL_BACKUP_DRIVE=/mnt/bigdrive
+# Once phone notifications work, stop the subscribed calendar alerting too:
+#Environment=PI_CAL_FEED_ALARMS=0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

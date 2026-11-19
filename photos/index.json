@@ -1,0 +1,72 @@
+[
+ {
+  "id": "carina",
+  "group": "Space",
+  "name": "Cosmic Cliffs"
+ },
+ {
+  "id": "milky-way",
+  "group": "Space",
+  "name": "Milky Way, Joshua Tree"
+ },
+ {
+  "id": "devils-tower",
+  "group": "Space",
+  "name": "Milky Way, Devils Tower"
+ },
+ {
+  "id": "tetons-sunrise",
+  "group": "Parks",
+  "name": "Tetons at sunrise"
+ },
+ {
+  "id": "grand-teton",
+  "group": "Parks",
+  "name": "Morning on Grand Teton"
+ },
+ {
+  "id": "teton-fall",
+  "group": "Parks",
+  "name": "Fall in the Tetons"
+ },
+ {
+  "id": "fox-kit",
+  "group": "Animals",
+  "name": "Red fox kit"
+ },
+ {
+  "id": "arctic-foxes",
+  "group": "Animals",
+  "name": "Arctic fox siblings"
+ },
+ {
+  "id": "sea-otter",
+  "group": "Animals",
+  "name": "Sea otter"
+ },
+ {
+  "id": "pika",
+  "group": "Animals",
+  "name": "Pika"
+ },
+ {
+  "id": "coast",
+  "group": "Ocean",
+  "name": "Olympic coast"
+ },
+ {
+  "id": "otter-float",
+  "group": "Ocean",
+  "name": "Otter afloat"
+ },
+ {
+  "id": "joshua-sunset",
+  "group": "Desert",
+  "name": "Joshua Tree sunset"
+ },
+ {
+  "id": "joshua-dusk",
+  "group": "Desert",
+  "name": "Desert dusk"
+ }
+]

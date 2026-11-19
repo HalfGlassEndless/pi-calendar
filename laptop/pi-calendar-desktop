@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Pi Calendar Desktop: opens Pi Calendar in an "app mode" browser window
+# (no tabs, no address bar), using your normal browser profile.
+#
+# Uses the same server address as the pop-ups, from
+# ~/.config/pi-calendar/server (default: http://localhost:8081).
+
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/pi-calendar/server"
+URL="http://localhost:8081/"
+if [[ -s "$CONFIG" ]]; then
+    URL="$(head -n 1 "$CONFIG")"
+fi
+
+# The first Chromium-style browser found; app mode needs one of these.
+for browser in brave-browser chromium chromium-browser google-chrome microsoft-edge; do
+    if command -v "$browser" >/dev/null; then
+        exec "$browser" --app="$URL" "$@"
+    fi
+done
+exec xdg-open "$URL"

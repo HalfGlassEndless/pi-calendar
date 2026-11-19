@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""pi-calendar-popups: show a pop-up for every Pi Calendar alert due this minute.
+
+A systemd timer runs this once a minute, and only while the laptop is awake.
+It only looks at the current minute, so alerts that came due while the lid
+was closed are skipped instead of all popping up at once.
+
+The Pi works out what's due (repeats, alerts before, nagging for important
+tasks). This asks it for the next two days of alerts, and keeps a copy so
+pop-ups keep working for a while if the Pi can't be reached.
+
+Server address: put it in ~/.config/pi-calendar/server, e.g.
+    https://your-pi.your-tailnet.ts.net:8443
+(or set PI_CAL_SERVER). Default: http://localhost:8081
+
+Your key: Pi Calendar has accounts, and this can't type a password, so it
+shows the Pi your personal key instead. In Pi Calendar tap the person icon,
+"Copy key", and paste it into ~/.config/pi-calendar/key (or set PI_CAL_KEY).
+"""
+import json
+import os
+import subprocess
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from datetime import datetime
+from pathlib import Path
+
+CONFIG = Path.home() / ".config/pi-calendar/server"
+KEY_FILE = Path.home() / ".config/pi-calendar/key"
+CACHE_DIR = Path.home() / ".cache/pi-calendar"
+SNOOZES = CACHE_DIR / "snoozes.json"
+POPUP = Path.home() / ".local/bin/remind-popup"
+DEFAULT_SERVER = "http://localhost:8081"
+# A snoozed alert whose time passed while the laptop was closed still shows
+# if it's at most this many minutes late; older ones are dropped.
+SNOOZE_GRACE_MINUTES = 10
+
+
+def server_address():
+    if os.environ.get("PI_CAL_SERVER"):
+        return os.environ["PI_CAL_SERVER"].rstrip("/")
+    if CONFIG.exists():
+        return CONFIG.read_text().strip().rstrip("/")
+    return DEFAULT_SERVER
+
+
+def my_key():
+    if os.environ.get("PI_CAL_KEY"):
+        return os.environ["PI_CAL_KEY"].strip()
+    return KEY_FILE.read_text().strip() if KEY_FILE.exists() else ""
+
+
+def setup():
+    """`pi-calendar-popups --setup`: sign in once to fetch your key and save
+    it, instead of copying it by hand."""
+    import getpass
+    name = input("Your Pi Calendar name: ").strip()
+    password = getpass.getpass("Your Pi Calendar password (hidden as you type): ")
+    request = urllib.request.Request(server_address() + "/api/account/login",
+                                     data=json.dumps({"name": name, "password": password}).encode(),
+                                     method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=15) as res:
+            key = json.load(res)["user"]["key"]
+            ticket = (res.headers.get("Set-Cookie") or "").split(";")[0]
+    except urllib.error.HTTPError as err:
+        try:
+            reason = json.load(err).get("error", "")
+        except ValueError:
+            reason = ""
+        raise SystemExit(f"The Pi said no: {reason or err}")
+    except OSError as err:
+        raise SystemExit(f"Couldn't reach the Pi at {server_address()}: {err}")
+    KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    KEY_FILE.write_text(key + "\n")
+    KEY_FILE.chmod(0o600)
+    # That sign-in was only to fetch the key; sign it out again.
+    try:
+        urllib.request.urlopen(urllib.request.Request(
+            server_address() + "/api/account/logout", data=b"{}", method="POST",
+            headers={"Cookie": ticket}), timeout=15).close()
+    except OSError:
+        pass
+    print(f"Saved your key. Pop-ups will work for {name} from the next minute.")
+
+
+def get_alerts():
+    """Ask the Pi for the next 48 hours of alerts. If it can't be reached
+    (say the laptop is away from home), use the copy saved last time."""
+    cache = CACHE_DIR / "alerts.json"
+    try:
+        address = f"{server_address()}/api/alerts?hours=48&key={urllib.parse.quote(my_key())}"
+        with urllib.request.urlopen(address, timeout=10) as res:
+            alerts = json.load(res)
+        cache.write_text(json.dumps(alerts))
+        return alerts
+    except (OSError, ValueError):
+        if cache.exists():
+            return json.loads(cache.read_text())
+        return []
+
+
+def read_snoozes():
+    try:
+        return json.loads(SNOOZES.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
+
+def show(alert):
+    """Open a pop-up as its own little background job, so it can stay on
+    screen as long as it likes without holding up next minute's check."""
+    command = [str(POPUP), alert["title"], alert["message"], "--persistent",
+               "--kind", alert.get("kind", ""), "--id", alert.get("id", "")]
+    if alert.get("important"):
+        command.append("--important")
+    subprocess.run(["systemd-run", "--user", "--quiet", "--collect",
+                    f"--unit=pi-calendar-popup-{uuid.uuid4().hex[:8]}", *command])
+
+
+def main():
+    now = datetime.now().replace(second=0, microsecond=0)
+    this_minute = now.isoformat(timespec="minutes")
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # If the timer ever fires twice in one minute (it can, right after the
+    # laptop wakes up), don't show the same pop-ups twice.
+    last_run = CACHE_DIR / "last-minute"
+    if last_run.exists() and last_run.read_text() == this_minute:
+        return
+    last_run.write_text(this_minute)
+
+    # Snoozed alerts that are due now come back; later ones wait.
+    snoozes = read_snoozes()
+    waiting, due = [], []
+    for s in snoozes:
+        until = datetime.fromisoformat(s["until"])
+        if until > now:
+            waiting.append(s)
+        elif (now - until).total_seconds() <= SNOOZE_GRACE_MINUTES * 60:
+            due.append(s)
+    if len(waiting) != len(snoozes):
+        SNOOZES.write_text(json.dumps(waiting))
+
+    # While a task is snoozed, its "important, overdue" nags stay quiet.
+    quiet = {s["id"] for s in waiting if s.get("kind") == "task"}
+    for alert in get_alerts():
+        if alert["fire_at"] == this_minute and not (alert.get("nag") and alert["id"] in quiet):
+            due.append(alert)
+
+    for alert in due:
+        show(alert)
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--setup"]:
+        setup()
+    else:
+        main()

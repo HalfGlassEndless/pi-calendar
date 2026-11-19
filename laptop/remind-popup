@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""remind-popup: show a message over a random picture in a window.
+
+Quick timers (from `remind`) close by themselves after --seconds.
+Pi Calendar alerts use --persistent: they stay until you click a button:
+  Done     ticks the task off on the Pi (tasks only)
+  Snooze   shows it again in 10 minutes, 1 hour, or tomorrow at 9 AM
+  Dismiss  closes it
+"""
+import argparse
+import ctypes
+import json
+import math
+import random
+import tkinter as tk
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from PIL import Image, ImageOps, ImageSequence, ImageTk
+
+# Pop-ups show a random picture or GIF from this folder (add or remove any time).
+PICTURES = Path.home() / ".config/pi-calendar/popup-pictures"
+# ...or, if that folder has no pictures, popup-fallback.png next to it,
+# or else the app icon the install copies.
+FALLBACK = next((p for p in (Path.home() / ".config/pi-calendar/popup-fallback.png",
+                             Path.home() / ".local/share/icons/local.PiCalendar.png") if p.exists()),
+                Path.home() / ".local/share/icons/local.PiCalendar.png")
+EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+SCREEN_SHARE = 1 / 8          # the picture covers about this much of the screen
+# Each animation frame kept costs about 1 MB of RAM (680x382 RGBA), so long
+# GIFs skip frames to stay under MAX_FRAMES (a 240-frame GIF used 284 MB).
+MAX_FRAMES = 60
+# A persistent pop-up can wait for hours. After this long it stops animating
+# and lets go of every frame but the one on screen.
+ANIMATE_SECONDS = 60
+SERVER_CONFIG = Path.home() / ".config/pi-calendar/server"
+SNOOZES = Path.home() / ".cache/pi-calendar/snoozes.json"
+
+# COSMIC dark theme colors
+BAR = "#272727"
+BUTTON = "#343434"
+BUTTON_HOVER = "#434343"
+TEXT = "#e4e4e4"
+ACCENT = "#63d0df"
+STAR = "#ffa37d"
+
+
+def pick_picture():
+    """Return a random picture from PICTURES, or FALLBACK if it has none."""
+    choices = [p for p in PICTURES.glob("*") if p.suffix.lower() in EXTENSIONS]
+    return random.choice(choices) if choices else FALLBACK
+
+
+def picture_size(window):
+    """A 16:9 box covering about SCREEN_SHARE of the screen (680x382 on 1080p)."""
+    area = window.winfo_screenwidth() * window.winfo_screenheight() * SCREEN_SHARE
+    width = int(math.sqrt(area * 16 / 9))
+    return width, int(width * 9 / 16)
+
+
+def load_frames(path, size):
+    """Return every frame of a picture, cropped to fill `size`, and how long
+    to show each. A still picture has one frame; an animated GIF has many.
+    Past MAX_FRAMES, only every 2nd (3rd, ...) frame is kept, and a skipped
+    frame's time goes to the kept one before it, so the speed stays the same."""
+    image = Image.open(path)
+    step = max(1, math.ceil(getattr(image, "n_frames", 1) / MAX_FRAMES))
+    frames, durations = [], []
+    for index, frame in enumerate(ImageSequence.Iterator(image)):
+        duration = frame.info.get("duration") or 100
+        if index % step:
+            durations[-1] += duration
+            continue
+        durations.append(duration)
+        frame = ImageOps.fit(frame.convert("RGBA"), size, Image.LANCZOS)
+        frames.append(ImageTk.PhotoImage(frame))
+    return frames, durations
+
+
+def give_memory_back():
+    """Ask the C library to hand freed memory back to the system, so the
+    dropped frames don't keep counting against this process."""
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
+def server_address():
+    if SERVER_CONFIG.exists():
+        return SERVER_CONFIG.read_text().strip().rstrip("/")
+    return "http://localhost:8081"
+
+
+def my_key():
+    """Your personal Pi Calendar key (see pi-calendar-popups), from
+    ~/.config/pi-calendar/key."""
+    key_file = SERVER_CONFIG.with_name("key")
+    return key_file.read_text().strip() if key_file.exists() else ""
+
+
+def mark_done(task_id):
+    request = urllib.request.Request(
+        f"{server_address()}/api/tasks/{task_id}/done?key={urllib.parse.quote(my_key())}", method="POST")
+    with urllib.request.urlopen(request, timeout=10):
+        pass
+
+
+def snooze(args, until):
+    """Save the alert to show again later; pi-calendar-popups picks it up."""
+    SNOOZES.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        saved = json.loads(SNOOZES.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        saved = []
+    saved.append({"until": until.isoformat(timespec="minutes"), "title": args.title,
+                  "message": args.message, "kind": args.kind, "id": args.id,
+                  "important": args.important})
+    SNOOZES.write_text(json.dumps(saved))
+
+
+def make_button(parent, text, command, color=TEXT):
+    button = tk.Label(parent, text=text, bg=BUTTON, fg=color, padx=16, pady=7,
+                      font=("Fira Sans", 11, "bold"), cursor="hand2")
+    button.bind("<Button-1>", lambda event: command())
+    button.bind("<Enter>", lambda event: button.config(bg=BUTTON_HOVER))
+    button.bind("<Leave>", lambda event: button.config(bg=BUTTON))
+    button.pack(side="left", padx=4)
+    return button
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Show a reminder pop-up.")
+    parser.add_argument("title")
+    parser.add_argument("message")
+    parser.add_argument("--seconds", type=int, default=15,
+                        help="close after this many seconds (default 15)")
+    parser.add_argument("--picture", type=Path,
+                        help="show this picture instead of a random one")
+    parser.add_argument("--persistent", action="store_true",
+                        help="stay open with Done/Snooze/Dismiss buttons")
+    parser.add_argument("--kind", default="", help="event or task (for Done)")
+    parser.add_argument("--id", default="", help="the Pi Calendar item's id")
+    parser.add_argument("--important", action="store_true")
+    args = parser.parse_args()
+
+    window = tk.Tk()
+    window.title(args.title)
+    window.attributes("-topmost", True)
+    window.resizable(False, False)
+    window.configure(bg=BAR)
+
+    size = picture_size(window)
+    frames, durations = load_frames(args.picture or pick_picture(), size)
+    width, height = size
+
+    canvas = tk.Canvas(window, width=width, height=height, highlightthickness=0, bg=BAR)
+    canvas.pack()
+    picture = canvas.create_image(0, 0, image=frames[0], anchor="nw")
+
+    # Draw each line twice: a dark shadow first, then the text on top,
+    # so the words stay readable on light and dark parts of the picture.
+    title = ("★ " if args.important else "") + args.title
+    lines = [(title, height * 0.40, 34, STAR if args.important else "white"),
+             (args.message, height * 0.62, 20, "white")]
+    for text, y, size_pt, color in lines:
+        font = ("Fira Sans", size_pt, "bold")
+        for dx, dy in ((2, 2), (-1, -1), (2, -1), (-1, 2)):
+            canvas.create_text(width / 2 + dx, y + dy, text=text, font=font,
+                               fill="black", width=width - 60)
+        canvas.create_text(width / 2, y, text=text, font=font, fill=color, width=width - 60)
+
+    # Animate by swapping in the next frame after each frame's duration.
+    # The text was drawn after the picture, so it stays on top.
+    animation = {"index": 0, "next": None}
+
+    def show_frame(index):
+        animation["index"] = index
+        canvas.itemconfig(picture, image=frames[index])
+        animation["next"] = window.after(durations[index], show_frame, (index + 1) % len(frames))
+
+    def freeze():
+        """Stop on the frame showing now and drop the rest."""
+        if animation["next"]:
+            window.after_cancel(animation["next"])
+        frames[:] = [frames[animation["index"]]]
+        canvas.itemconfig(picture, image=frames[0])
+        give_memory_back()
+
+    if len(frames) > 1:
+        show_frame(0)
+        if args.persistent:
+            window.after(ANIMATE_SECONDS * 1000, freeze)
+
+    if args.persistent:
+        bar = tk.Frame(window, bg=BAR, pady=10)
+        bar.pack(fill="x")
+        status = tk.Label(bar, text="", bg=BAR, fg=STAR, font=("Fira Sans", 10))
+
+        def done():
+            try:
+                mark_done(args.id)
+                window.destroy()
+            except OSError:
+                status.config(text="Couldn't reach the Pi. Try again.")
+
+        def snooze_for(delta):
+            snooze(args, datetime.now().replace(second=0, microsecond=0) + delta)
+            window.destroy()
+
+        def tomorrow_morning():
+            morning = (datetime.now() + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+            snooze(args, morning)
+            window.destroy()
+
+        tk.Frame(bar, bg=BAR, width=6).pack(side="left")
+        if args.kind == "task" and args.id:
+            make_button(bar, "✓ Done", done, ACCENT)
+        tk.Label(bar, text="Snooze", bg=BAR, fg="#a8a8a8", font=("Fira Sans", 10)).pack(side="left", padx=(12, 2))
+        make_button(bar, "10 min", lambda: snooze_for(timedelta(minutes=10)))
+        make_button(bar, "1 hour", lambda: snooze_for(timedelta(hours=1)))
+        make_button(bar, "Tomorrow", tomorrow_morning)
+        make_button(bar, "Dismiss", window.destroy)
+        status.pack(side="left", padx=8)
+        window.protocol("WM_DELETE_WINDOW", window.destroy)
+    else:
+        canvas.bind("<Button-1>", lambda event: window.destroy())
+        window.after(args.seconds * 1000, window.destroy)
+
+    window.mainloop()
+
+
+if __name__ == "__main__":
+    main()

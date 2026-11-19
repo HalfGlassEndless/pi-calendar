@@ -1,0 +1,20 @@
+# Pi Calendar with Docker Compose: `docker compose up -d`
+# Read "Running with Docker" in README.md first: there's no internet-safe
+# login, so only publish the port on an address only you can reach.
+services:
+  pi-calendar:
+    build: .
+    container_name: pi-calendar
+    restart: unless-stopped
+    ports:
+      # Your Tailscale address (or 127.0.0.1 if `tailscale serve` will put
+      # it on https for you). Don't use 0.0.0.0 unless you trust everyone
+      # on your network.
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - ./data:/data
+      # Optional: keep uploaded files on another drive.
+      # - /mnt/bigdrive/pi-calendar-files:/data/files
+    environment:
+      TZ: America/Los_Angeles          # your time zone: alerts go off by it
+      # PI_CAL_FEED_ALARMS: "0"        # see the configuration table in README.md

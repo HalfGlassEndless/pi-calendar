@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Pi Calendar
+Comment=Your reminders calendar in its own window
+Exec=pi-calendar-desktop
+Icon=local.PiCalendar
+Terminal=false
+Categories=Office;Calendar;
+StartupNotify=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=10

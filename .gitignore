@@ -1,0 +1,61 @@
+# ---- Your data: made by the server as it runs. Never commit these. ----
+*.db
+*.db-journal
+/backups/
+/files/
+/wallpapers/
+/data/
+push-key.pem
+data.json
+calendar.ics
+test-data.json
+/.test/
+
+# ---- Your own setup, icon and pictures ----
+pi-calendar.service
+MY-SETUP.md
+icon.local.png
+laptop/*.local.png
+laptop/icon-source.jpg
+IMG_*
+/wallpaperthemes/
+
+# Wallpapers: only the public-domain ones listed below are shared.
+# Pictures you add (add-wallpapers.py) and photos/index.local.json stay local.
+/photos/*
+!/photos/index.json
+!/photos/CREDITS.md
+!/photos/carina.jpg
+!/photos/carina.t.jpg
+!/photos/milky-way.jpg
+!/photos/milky-way.t.jpg
+!/photos/devils-tower.jpg
+!/photos/devils-tower.t.jpg
+!/photos/tetons-sunrise.jpg
+!/photos/tetons-sunrise.t.jpg
+!/photos/grand-teton.jpg
+!/photos/grand-teton.t.jpg
+!/photos/teton-fall.jpg
+!/photos/teton-fall.t.jpg
+!/photos/fox-kit.jpg
+!/photos/fox-kit.t.jpg
+!/photos/arctic-foxes.jpg
+!/photos/arctic-foxes.t.jpg
+!/photos/sea-otter.jpg
+!/photos/sea-otter.t.jpg
+!/photos/pika.jpg
+!/photos/pika.t.jpg
+!/photos/coast.jpg
+!/photos/coast.t.jpg
+!/photos/otter-float.jpg
+!/photos/otter-float.t.jpg
+!/photos/joshua-sunset.jpg
+!/photos/joshua-sunset.t.jpg
+!/photos/joshua-dusk.jpg
+!/photos/joshua-dusk.t.jpg
+
+# ---- Tools ----
+__pycache__/
+*.pyc
+.claude/
+.DS_Store

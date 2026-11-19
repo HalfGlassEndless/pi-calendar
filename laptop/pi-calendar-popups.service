@@ -1,0 +1,6 @@
+[Unit]
+Description=Show Pi Calendar pop-ups that are due this minute
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/pi-calendar-popups
