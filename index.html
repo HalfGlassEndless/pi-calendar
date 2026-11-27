@@ -2595,8 +2595,11 @@ async function loadPhotos() {
     photos = await api("GET", "/photos/index.json");
   } catch { /* no built-in photos on this Pi: the rest still works */ }
   // Your own pictures, listed in photos/index.local.json (see the README)
+  // (skipping any that are built in now, so none shows up twice)
   try {
-    photos = [...photos, ...await api("GET", "/photos/index.local.json")];
+    const builtIn = new Set(photos.map((p) => p.id));
+    const own = await api("GET", "/photos/index.local.json");
+    photos = [...photos, ...own.filter((p) => !builtIn.has(p.id))];
   } catch { /* none added */ }
 }
 

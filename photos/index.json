@@ -68,5 +68,115 @@
   "id": "joshua-dusk",
   "group": "Desert",
   "name": "Desert dusk"
+ },
+ {
+  "id": "howl-1",
+  "group": "Howl's Moving Castle",
+  "name": "Howl's Moving Castle 1"
+ },
+ {
+  "id": "howl-2",
+  "group": "Howl's Moving Castle",
+  "name": "Howl's Moving Castle 2"
+ },
+ {
+  "id": "howl-3",
+  "group": "Howl's Moving Castle",
+  "name": "Howl's Moving Castle 3"
+ },
+ {
+  "id": "howl-4",
+  "group": "Howl's Moving Castle",
+  "name": "Howl's Moving Castle 4"
+ },
+ {
+  "id": "howl-5",
+  "group": "Howl's Moving Castle",
+  "name": "Howl's Moving Castle 5"
+ },
+ {
+  "id": "bloodborne-1",
+  "group": "Bloodborne",
+  "name": "Bloodborne 1"
+ },
+ {
+  "id": "bloodborne-2",
+  "group": "Bloodborne",
+  "name": "Bloodborne 2"
+ },
+ {
+  "id": "bloodborne-3",
+  "group": "Bloodborne",
+  "name": "Bloodborne 3"
+ },
+ {
+  "id": "bloodborne-4",
+  "group": "Bloodborne",
+  "name": "Bloodborne 4"
+ },
+ {
+  "id": "bloodborne-5",
+  "group": "Bloodborne",
+  "name": "Bloodborne 5"
+ },
+ {
+  "id": "elden-1",
+  "group": "Elden Ring",
+  "name": "Elden Ring 1"
+ },
+ {
+  "id": "elden-2",
+  "group": "Elden Ring",
+  "name": "Elden Ring 2"
+ },
+ {
+  "id": "elden-3",
+  "group": "Elden Ring",
+  "name": "Elden Ring 3"
+ },
+ {
+  "id": "elden-4",
+  "group": "Elden Ring",
+  "name": "Elden Ring 4"
+ },
+ {
+  "id": "elden-5",
+  "group": "Elden Ring",
+  "name": "Elden Ring 5"
+ },
+ {
+  "id": "elden-6",
+  "group": "Elden Ring",
+  "name": "Elden Ring 6"
+ },
+ {
+  "id": "elden-7",
+  "group": "Elden Ring",
+  "name": "Elden Ring 7"
+ },
+ {
+  "id": "mcr-1",
+  "group": "My Chemical Romance",
+  "name": "My Chemical Romance 1"
+ },
+ {
+  "id": "mcr-2",
+  "group": "My Chemical Romance",
+  "name": "My Chemical Romance 2"
+ },
+ {
+  "id": "mcr-3",
+  "group": "My Chemical Romance",
+  "name": "My Chemical Romance 3"
+ },
+ {
+  "id": "mcr-4",
+  "group": "My Chemical Romance",
+  "name": "My Chemical Romance 4"
+ },
+ {
+  "id": "mcr-5",
+  "group": "My Chemical Romance",
+  "name": "My Chemical Romance 5"
  }
 ]

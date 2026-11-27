@@ -75,9 +75,10 @@ opening your home network to the internet.
 - **Alerts everywhere:** notifications on the phone (even with the app
   closed), pop-ups on a Linux laptop, and a calendar feed your phone's
   Calendar app can subscribe to.
-- **Themes:** 19 colour themes and 14 built-in public-domain wallpapers (NASA,
-  US national parks and wildlife), your own photo, or a shuffle of your own
-  pictures, with a slider so text always stays readable.
+- **Themes:** 19 colour themes, 14 built-in public-domain wallpapers (NASA,
+  US national parks and wildlife) plus wallpaper sets for the fan themes,
+  your own photo, or a shuffle of your own pictures, with a slider so text
+  always stays readable.
 - **Search** everything with `/` or the magnifier; `#tag` finds tags.
 - **Daily backups** of the database, kept for 30 days.
 
@@ -624,4 +625,7 @@ data: never copy over it), `backups/`, `files/`, `wallpapers/`,
   Service and the US Fish & Wildlife Service, via Wikimedia Commons; sources
   are in `photos/CREDITS.md`.
 - Theme names that refer to games, films or other works are colour schemes
-  inspired by them; no artwork from them is included.
+  inspired by them. The wallpaper sets that go with some of them (Howl's
+  Moving Castle, Bloodborne, Elden Ring, My Chemical Romance) are **not**
+  public domain and not covered by the MIT licence; copyright stays with
+  their owners (see `photos/CREDITS.md`).

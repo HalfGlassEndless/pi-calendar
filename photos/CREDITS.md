@@ -16,3 +16,16 @@ All public domain (US government works), downloaded from Wikimedia Commons at 38
 - **Otter afloat** (`otter-float.jpg`): USFWS Pacific Southwest Region. Public domain. <https://commons.wikimedia.org/wiki/File:Sea_otter_float_(48749714078).jpg>
 - **Joshua Tree sunset** (`joshua-sunset.jpg`): Joshua Tree National Park. Public domain. <https://commons.wikimedia.org/wiki/File:Sunset_at_Joshua_Tree_National_Park_(20492887024).jpg>
 - **Desert dusk** (`joshua-dusk.jpg`): Joshua Tree National Park. Public domain. <https://commons.wikimedia.org/wiki/File:Sunset_in_Joshua_Tree_-_Flickr_-_Joshua_Tree_National_Park.jpg>
+
+## Fan wallpapers (not public domain)
+
+The sets that go with the fan themes are artwork from the works they're named
+after. They are **not** public domain and are not covered by Pi Calendar's
+MIT licence: copyright stays with their owners. They're included for personal
+use with the matching themes; if you own one of them and want it removed,
+open an issue and it will be taken out.
+
+- **Howl's Moving Castle** (`howl-1` to `howl-5`): © Studio Ghibli.
+- **Bloodborne** (`bloodborne-1` to `bloodborne-5`): © Sony Interactive Entertainment / FromSoftware.
+- **Elden Ring** (`elden-1` to `elden-7`): © Bandai Namco Entertainment / FromSoftware.
+- **My Chemical Romance** (`mcr-1` to `mcr-5`): photographs of the band; © their photographers and labels.

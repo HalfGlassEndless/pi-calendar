@@ -20,7 +20,8 @@ laptop/icon-source.jpg
 IMG_*
 /wallpaperthemes/
 
-# Wallpapers: only the public-domain ones listed below are shared.
+# Wallpapers: only the ones listed below are shared: the public-domain photos
+# and the fan-art sets that go with the fan themes (see photos/CREDITS.md).
 # Pictures you add (add-wallpapers.py) and photos/index.local.json stay local.
 /photos/*
 !/photos/index.json
@@ -53,6 +54,10 @@ IMG_*
 !/photos/joshua-sunset.t.jpg
 !/photos/joshua-dusk.jpg
 !/photos/joshua-dusk.t.jpg
+!/photos/howl-*.jpg
+!/photos/bloodborne-*.jpg
+!/photos/elden-*.jpg
+!/photos/mcr-*.jpg
 
 # ---- Tools ----
 __pycache__/
