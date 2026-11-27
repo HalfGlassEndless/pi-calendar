@@ -49,21 +49,60 @@ Run it (or find **Pi Calendar** in your app menu):
 flatpak run io.github.HalfGlassEndless.PiCalendar
 ```
 
-## A single file to post
+## Making a GitHub release
+
+The flatpak is built from what's **committed** on `main`, so commit first. Then:
+
+1. **Push**, so GitHub has the same code as the bundle:
+
+   ```bash
+   git push
+   ```
+
+2. **Build into a local repo** (from this folder):
+
+   ```bash
+   flatpak-builder --repo=repo --force-clean build-dir io.github.HalfGlassEndless.PiCalendar.yml
+   ```
+
+3. **Pack it into one file.** `--runtime-repo` tells people's computers to
+   fetch the GNOME runtime from Flathub by themselves:
+
+   ```bash
+   flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo pi-calendar.flatpak io.github.HalfGlassEndless.PiCalendar
+   ```
+
+4. **Post it.** On GitHub: your repository → **Releases** → **Draft a new
+   release** → **Choose a tag**, type a new one like `v1.0.0` → a title →
+   drag `pi-calendar.flatpak` into the box → **Publish release**. Or from
+   the terminal, with the GitHub CLI:
+
+   ```bash
+   gh release create v1.0.0 pi-calendar.flatpak --title "Pi Calendar 1.0.0" --notes "First release"
+   ```
+
+5. **People install it** after downloading it:
+
+   ```bash
+   flatpak install --user pi-calendar.flatpak
+   ```
+
+   It shows up as **Pi Calendar** in their app menu. Nothing in it points at
+   your server: they keep the calendar on their own computer, or connect it
+   to a Pi of their own (the welcome tour's last page walks them through it).
+
+For the next release, bump the `<release>` line in
+`io.github.HalfGlassEndless.PiCalendar.metainfo.xml` (version and date),
+commit, and repeat with a new tag.
+
+**"min-free-space-percent '3%' would be exceeded"**: flatpak won't write
+when less than 3% of the disk is free (about 10 GB on a 334 GB disk). Free up
+space (`flatpak uninstall --unused` removes runtimes no app needs), or tell
+just this build repo to settle for less, then re-run steps 2 and 3:
 
 ```bash
-flatpak-builder --repo=repo --force-clean build-dir io.github.HalfGlassEndless.PiCalendar.yml
+rm -rf repo && ostree init --repo=repo --mode=archive && ostree --repo=repo config set core.min-free-space-size 200MB
 ```
-
-```bash
-flatpak build-bundle repo pi-calendar.flatpak io.github.HalfGlassEndless.PiCalendar
-```
-
-Attach `pi-calendar.flatpak` to a GitHub release. People install it with
-`flatpak install --user pi-calendar.flatpak` (they need Flathub set up, for
-the GNOME runtime). For a published build, switch the manifest's git source
-from `path: ..` to the GitHub `url:` and a release `tag:` (there's an example
-in the manifest).
 
 ## Good to know
 
