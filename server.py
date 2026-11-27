@@ -581,6 +581,10 @@ def add_user(name, password, admin=False):
             "key": secrets.token_urlsafe(24), "admin": int(admin), "created_at": now_text()}
     query("INSERT INTO users (id, name, password, key, admin, created_at) VALUES (?, ?, ?, ?, ?, ?)",
           list(user.values()))
+    # New people get the welcome tour after they first sign in; people from
+    # before the tour existed don't (their prefs have no "welcome").
+    query("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
+          (f"prefs:{user['id']}", json.dumps({"welcome": True})))
     return user
 
 
@@ -637,7 +641,7 @@ PICTURE_KINDS = {b"\xff\xd8\xff": "image/jpeg", b"\x89PNG": "image/png", b"RIFF"
 
 def get_prefs():
     prefs = {"theme": "auto", "wallpaper": "none", "strength": 50, "photo": "", "photo_type": "",
-             "holidays": True, "pagan": False}
+             "holidays": True, "pagan": False, "welcome": False}
     try:
         prefs.update(json.loads(get_setting(f"prefs:{my_id()}") or "{}"))
     except ValueError:
@@ -654,7 +658,8 @@ def save_prefs(changes):
     strength = changes.get("strength")
     if isinstance(strength, (int, float)) and not isinstance(strength, bool):
         prefs["strength"] = max(0, min(100, int(strength)))
-    for key in ("holidays", "pagan"):                 # show the built-in holidays?
+    # Show the built-in holidays? Still to see the welcome tour?
+    for key in ("holidays", "pagan", "welcome"):
         if isinstance(changes.get(key), bool):
             prefs[key] = changes[key]
     for key in ("photo", "photo_type"):               # set only by save_wallpaper

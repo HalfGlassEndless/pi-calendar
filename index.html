@@ -368,6 +368,22 @@
   #holiday-body p { margin: 4px 0 0; line-height: 1.5; }
   #holiday-body ul { margin: 4px 0 0; padding-left: 1.2em; line-height: 1.5; }
   #holiday-body li + li { margin-top: 6px; }
+  /* The welcome tour and the build-your-own-server guide */
+  #tour p, #guide p { margin: 8px 0 0; line-height: 1.5; }
+  #tour h3 { margin: 4px 0 6px; font-size: 1.05rem; text-align: center; }
+  #tour ul, #guide ul, #guide ol { margin: 6px 0 0; padding-left: 1.3em; line-height: 1.5; }
+  #tour li + li, #guide li + li { margin-top: 6px; }
+  #guide a { color: var(--accent); }
+  #guide code { font-size: 0.85em; padding: 1px 4px; border-radius: 4px;
+    background: color-mix(in srgb, var(--text) 10%, transparent); }
+  .tour-big { font-size: 2.8rem; text-align: center; line-height: 1.2; margin: 4px 0; }
+  .tour-count { color: var(--muted); font-size: 0.8rem; align-self: center; }
+  .actions.wrap { flex-wrap: wrap; }
+  .cmd-row { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; }
+  .cmd-row pre { flex: 1; min-width: 0; margin: 0; padding: 9px 11px; border-radius: 8px;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    font-size: 0.78rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd-row button { flex: none; }
   .agenda-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 8px; }
   .agenda-head h3 { flex: 1; margin: 0; font-size: 1.05rem; }
   .week-day { margin-top: 14px; }
@@ -1133,7 +1149,11 @@
     <h2 id="account-title">Your account</h2>
     <button type="button" class="plain" data-close aria-label="Close">✕</button>
   </div>
-  <div class="actions" style="margin-top: 0"><button type="button" id="look-btn">🎨 Theme and wallpaper</button></div>
+  <div class="actions wrap" style="margin-top: 0">
+    <button type="button" id="look-btn">🎨 Theme and wallpaper</button>
+    <button type="button" id="tour-btn">👋 Welcome tour</button>
+    <button type="button" id="guide-btn">🛠️ Build your own server</button>
+  </div>
   <div class="section">PEOPLE</div>
   <div class="hint" id="account-people-text"></div>
   <div class="group" id="account-people"></div>
@@ -1183,6 +1203,244 @@
   <div id="holiday-body"></div>
   <div class="hint" style="margin-top: 14px">Dates are for the Northern Hemisphere; south of the equator the wheel turns the other way (Yule in June, Litha in December).</div>
   <div class="actions"><span class="spacer"></span><button type="button" class="primary" data-close>Close</button></div>
+</dialog>
+
+<!-- The welcome tour: shown once to each new account, and from the person icon -->
+<dialog id="tour" class="wide">
+  <div class="dialog-head">
+    <h2>Welcome to Pi Calendar!</h2>
+    <button type="button" class="plain" data-close aria-label="Close">✕</button>
+  </div>
+  <section class="tour-page">
+    <div class="tour-big">👋</div>
+    <p>Your calendar, to-do list, notes, checklists and files in one place, kept
+      on a computer <b>you</b> own instead of someone else's cloud. No ads, no
+      tracking, no account with a company.</p>
+    <p>Here's a quick look around. It takes about a minute.</p>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">☀️</div>
+    <h3>Today</h3>
+    <ul>
+      <li>Everything that matters today: overdue tasks pinned in red at the top,
+        then today's events and tasks, your ★ important tasks and the next 7 days.</li>
+      <li>The <b>Add</b> box understands plain English: <i>"Call the dentist tomorrow 9am"</i>,
+        <i>"Pay rent on 12/1"</i>, <i>"Gym friday 6pm"</i>.</li>
+      <li>The round <b>+</b> button adds whatever fits the tab you're on: an
+        event on Calendar, a note on Notes, a file on Files, and so on.</li>
+    </ul>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">📅</div>
+    <h3>Calendar</h3>
+    <ul>
+      <li>Month and week views. Tap a day to see it, or to add something on it.</li>
+      <li>Events can be all-day or span several days, repeat (daily, on chosen
+        weekdays, monthly, yearly, every N), and have a colour, a place, tags and
+        several alerts.</li>
+      <li>Common tags get an emoji: <i>birthday</i> 🎂, <i>work</i> 💼, <i>bills</i> 💵.
+        Start a tag with your own emoji, like <i>🎸 band</i>, to pick one.</li>
+      <li>Holidays show by themselves. Turn them off, or turn on the Wheel of the
+        Year, under the calendar.</li>
+    </ul>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">✅</div>
+    <h3>Tasks, Notes and Lists</h3>
+    <ul>
+      <li><b>Tasks</b> go in lists (Bills, Errands…) with due dates and alerts. A
+        ★ important task reminds you every 15 minutes while it's overdue, but
+        only between 8 AM and 10 PM.</li>
+      <li><b>Notes</b> are for anything you want to keep.</li>
+      <li><b>Lists</b> are checklists you use again and again, like groceries or
+        packing. <b>Reset</b> unticks everything, ready to use again.</li>
+    </ul>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">📁</div>
+    <h3>Files</h3>
+    <ul>
+      <li>Upload from your phone or computer into folders (on a computer, drag
+        and drop works too). Pictures, videos, music, PDFs and text open right
+        in the app.</li>
+      <li>Move, rename, download, share and delete. The bar at the top shows
+        where you are; tap a folder in it to jump back.</li>
+      <li>🔒 <b>Private</b> is a locked folder for IDs and paperwork. It has its
+        own password (and Face ID on an iPhone).</li>
+    </ul>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">👥</div>
+    <h3>People and sharing</h3>
+    <ul>
+      <li>Everyone has their own account and sees only their own things.</li>
+      <li>Tick <b>👥 Shared</b> on an event, task, note or list and everyone sees
+        it, labelled with who added it. The <b>Shared</b> folder in Files is for
+        everyone too.</li>
+      <li>The first account is the admin: the person icon (top right) is where it
+        adds people and resets their passwords.</li>
+    </ul>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">🔔</div>
+    <h3>Alerts everywhere</h3>
+    <ul>
+      <li>Notifications on your phone, even with the app closed: Today tab →
+        <b>Turn on</b>.</li>
+      <li>Add Pi Calendar to your phone's own Calendar app from the Calendar tab.</li>
+      <li>Pop-ups on a Linux laptop that stay until you tick the task off or snooze it.</li>
+    </ul>
+    <p class="hint">Phone alerts need Pi Calendar on a server your phone can
+      reach, like a Raspberry Pi. The last page of this tour can help with that.</p>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">🎨</div>
+    <h3>Make it yours</h3>
+    <ul>
+      <li>Person icon → <b>Theme and wallpaper</b>: colour themes, built-in photos
+        of space and national parks, or a photo of your own, with a slider so
+        text stays readable.</li>
+      <li>🔍 searches everything (on a computer, press <b>/</b>). Type
+        <i>#tag</i> to find a tag.</li>
+    </ul>
+  </section>
+  <section class="tour-page" hidden>
+    <div class="tour-big">🥧</div>
+    <h3>Want your own Pi Calendar server?</h3>
+    <p>Pi Calendar is at its best on a small computer that's always on, like a
+      Raspberry Pi. Then your phone, tablet and computers all share one calendar,
+      at home or anywhere, and it's still only yours: nobody else's server is involved.</p>
+    <p>The guide walks you through it step by step: what to get, setting it up,
+      and connecting your phone. About an hour, no programming.</p>
+    <div class="actions">
+      <button type="button" data-close>Maybe later</button>
+      <button type="button" class="primary" id="tour-guide">Show me how</button>
+    </div>
+    <p class="hint">You can open this tour and the guide again any time from the
+      person icon.</p>
+  </section>
+  <div class="actions">
+    <button type="button" id="tour-back">Back</button>
+    <span class="spacer"></span>
+    <span class="tour-count" id="tour-count"></span>
+    <span class="spacer"></span>
+    <button type="button" class="primary" id="tour-next">Next</button>
+  </div>
+</dialog>
+
+<!-- How to build your own Pi Calendar server (from the tour or the person icon) -->
+<dialog id="guide" class="wide">
+  <div class="dialog-head">
+    <h2>🛠️ Build your own Pi Calendar server</h2>
+    <button type="button" class="plain" data-close aria-label="Close">✕</button>
+  </div>
+  <p>By the end, Pi Calendar runs on a Raspberry Pi of your own and your phone
+    and computers reach it through <b>Tailscale</b>, a free private network
+    just for your devices. Nothing goes through anyone else's server, and
+    nothing is open to the internet. Allow about an hour.</p>
+  <p class="hint">Wherever you see <code>100.x.y.z</code>, <code>yourname</code>
+    or <code>mypi</code>, use your own (you'll pick or find them as you go).
+    The <b>Copy</b> buttons copy a command so you can paste it.</p>
+
+  <div class="section">WHAT YOU NEED</div>
+  <ul>
+    <li>A <b>Raspberry Pi 4 or 5</b> (2 GB is plenty; a Pi 3 works too), its
+      power supply and a case. Any always-on Linux, Mac or Windows computer
+      works instead.</li>
+    <li>A <b>microSD card</b>, 32 GB or more.</li>
+    <li>Optional: a USB drive, for backups and lots of files.</li>
+    <li>A free <b>Tailscale</b> account (tailscale.com).</li>
+    <li>A computer to set it up from.</li>
+  </ul>
+
+  <div class="section">1 · PUT AN OPERATING SYSTEM ON THE PI</div>
+  <ol>
+    <li>On your computer, install <b>Raspberry Pi Imager</b> from
+      <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">raspberrypi.com/software</a>.</li>
+    <li>Choose your Pi, then <b>Raspberry Pi OS Lite (64-bit)</b>, then the card.</li>
+    <li>When it offers to customise settings, say yes: set a <b>hostname</b>
+      (like <code>mypi</code>), a <b>username and password</b>, your
+      <b>Wi-Fi</b>, and turn on <b>SSH</b>.</li>
+    <li>Put the card in the Pi and plug it in. Give it two minutes, then
+      connect from your computer's terminal (on Windows: PowerShell):</li>
+  </ol>
+  <pre class="cmd">ssh yourname@mypi.local</pre>
+  <p>Type everything below into that window.</p>
+
+  <div class="section">2 · UPDATE IT AND ADD WHAT PI CALENDAR USES</div>
+  <pre class="cmd">sudo apt update &amp;&amp; sudo apt full-upgrade -y</pre>
+  <pre class="cmd">sudo apt install -y python3 python3-cryptography python3-pil ffmpeg git</pre>
+
+  <div class="section">3 · TAILSCALE: YOUR PRIVATE NETWORK</div>
+  <pre class="cmd">curl -fsSL https://tailscale.com/install.sh | sh</pre>
+  <pre class="cmd">sudo tailscale up</pre>
+  <p>Open the link it shows and sign in. Then get the Pi's Tailscale address
+    (it starts with <code>100.</code>) and write it down:</p>
+  <pre class="cmd">tailscale ip -4</pre>
+  <p>Install the Tailscale app on your phone and computers too, signed in to
+    the same account.</p>
+
+  <div class="section">4 · GET PI CALENDAR AND TRY IT</div>
+  <pre class="cmd">git clone https://github.com/HalfGlassEndless/pi-calendar.git ~/pi-calendar</pre>
+  <pre class="cmd">cd ~/pi-calendar &amp;&amp; PI_CAL_HOST=100.x.y.z python3 server.py</pre>
+  <p>On your phone or computer (with Tailscale on), open
+    <code>http://100.x.y.z:8081</code>. When you see <b>Welcome to Pi
+    Calendar</b> it works. Don't make your account yet: go back to the Pi's
+    window and press <b>Ctrl+C</b> to stop it.</p>
+
+  <div class="section">5 · START IT WHENEVER THE PI STARTS</div>
+  <pre class="cmd">cp pi-calendar.service.example pi-calendar.service</pre>
+  <pre class="cmd">nano pi-calendar.service</pre>
+  <p>Change the lines marked <b>CHANGE</b>: <code>pi</code> to your username
+    (three places) and <code>100.x.y.z</code> to your address. Save with
+    <b>Ctrl+O</b>, <b>Enter</b>, then leave with <b>Ctrl+X</b>.</p>
+  <pre class="cmd">sudo cp pi-calendar.service /etc/systemd/system/ &amp;&amp; sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now pi-calendar</pre>
+  <pre class="cmd">systemctl status pi-calendar --no-pager</pre>
+  <p>It should say <b>active (running)</b>.</p>
+
+  <div class="section">6 · A SECURE HTTPS ADDRESS</div>
+  <p>Phone notifications and the phone app need <code>https://</code>. In the
+    <a href="https://login.tailscale.com/admin/dns" target="_blank" rel="noopener">Tailscale admin console's DNS page</a>,
+    turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b>. Then on the Pi:</p>
+  <pre class="cmd">sudo tailscale serve --bg --https=8443 http://100.x.y.z:8081</pre>
+  <pre class="cmd">tailscale serve status</pre>
+  <p>Your Pi Calendar address is the <code>https://….ts.net:8443</code> one it
+    shows. Use it on all your devices.</p>
+
+  <div class="section">7 · MAKE YOUR ACCOUNT AND ADD YOUR DEVICES</div>
+  <ul>
+    <li>Open your address and make your account. The first one is the admin,
+      and adds everyone else from the person icon.</li>
+    <li><b>iPhone or iPad:</b> open it in Safari → Share → <b>Add to Home
+      Screen</b>. <b>Android:</b> Chrome's menu → <b>Install app</b>.</li>
+    <li><b>The Pi Calendar desktop app:</b> its ☰ menu → <b>Change where it's
+      kept…</b> → <b>On a Pi Calendar server you run</b>, and paste your address.</li>
+  </ul>
+
+  <div class="section">BRINGING ALONG WHAT'S ON THIS COMPUTER</div>
+  <p>Only if you've been using the desktop app's <b>On this computer</b> and
+    want to keep what's in it. Do this <b>instead of</b> making a new account
+    in step 7. First stop Pi Calendar on the Pi:</p>
+  <pre class="cmd">sudo systemctl stop pi-calendar</pre>
+  <p>Close the desktop app, then in a terminal on this computer:</p>
+  <pre class="cmd">scp -r ~/.var/app/io.github.HalfGlassEndless.PiCalendar/data/pi-calendar/pi-calendar.db ~/.var/app/io.github.HalfGlassEndless.PiCalendar/data/pi-calendar/files yourname@mypi.local:~/pi-calendar/</pre>
+  <p>Back on the Pi:</p>
+  <pre class="cmd">sudo systemctl start pi-calendar</pre>
+  <p>Then sign in on the Pi with the same name and password you use on this computer.</p>
+
+  <div class="section">KEEPING IT SAFE AND UP TO DATE</div>
+  <ul>
+    <li>Never forward a port to it on your router, or share it with Tailscale
+      Funnel. It's made for your private network.</li>
+    <li>It keeps a copy of everything for each of the last 30 days in
+      <code>~/pi-calendar/backups</code>. Keeping them on a USB drive protects
+      them if the card fails.</li>
+    <li>To update Pi Calendar later:</li>
+  </ul>
+  <pre class="cmd">cd ~/pi-calendar &amp;&amp; cp pi-calendar.db pi-calendar-before-update.db &amp;&amp; git pull &amp;&amp; sudo systemctl restart pi-calendar</pre>
+  <p class="hint">More detail on every step, Docker, drives and fixing problems:
+    <a href="https://github.com/HalfGlassEndless/pi-calendar#readme" target="_blank" rel="noopener">the Pi Calendar README</a>.</p>
+  <div class="actions"><span class="spacer"></span><button type="button" class="primary" data-close>Done</button></div>
 </dialog>
 
 <dialog id="look">
@@ -2525,11 +2783,13 @@ async function start() {
   if (!me) return showSignin(info.first);
   await load();
   setupNotifications();
+  maybeWelcome();
 }
 
 function applyMe(info) {
   me = info.user;
   people = info.people || [];
+  welcomePending = !!(info.prefs && info.prefs.welcome);
   if (info.prefs) applyLook(info.prefs);
   if (info.prefs && info.prefs.wallpaper.startsWith("shuffle:")) {
     // Opening the app: a new picture if the last one has been up a while.
@@ -2568,7 +2828,7 @@ function showSignin(first) {
   document.querySelectorAll("dialog[open]").forEach((d) => d.close());
   $("signin-title").textContent = first ? "Welcome to Pi Calendar" : "Sign in";
   $("signin-text").textContent = first
-    ? "Pi Calendar now has accounts, so each person gets their own space. Make yours: everything already here (events, tasks, notes, lists, files) becomes yours. Write the password down somewhere safe."
+    ? "Make your account to get started. You'll be the admin, so you can add other people later, each with their own space. Write the password down somewhere safe. (Upgrading from an older Pi Calendar? Everything already here becomes yours.)"
     : "";
   $("signin-again-row").hidden = !first;
   $("signin-password").autocomplete = first ? "new-password" : "current-password";
@@ -2594,9 +2854,68 @@ async function submitSignin(event) {
     $("signin-password").value = $("signin-again").value = "";
     await load();
     setupNotifications();
+    maybeWelcome();
   } catch (err) {
     $("signin-error").textContent = err.message;
   }
+}
+
+// ---------- The welcome tour and the build-your-own-server guide ----------
+
+let welcomePending = false;           // a new account that hasn't seen the tour yet
+let tourPage = 0;
+
+function maybeWelcome() {
+  if (welcomePending && !document.querySelector("dialog[open]")) openTour();
+}
+
+function openTour() {
+  showTourPage(0);
+  $("tour").showModal();
+}
+
+function showTourPage(n) {
+  const pages = [...document.querySelectorAll("#tour .tour-page")];
+  tourPage = Math.max(0, Math.min(n, pages.length - 1));
+  pages.forEach((page, i) => { page.hidden = i !== tourPage; });
+  $("tour-back").style.visibility = tourPage ? "" : "hidden";
+  $("tour-next").hidden = tourPage === pages.length - 1;   // the last page has its own buttons
+  $("tour-count").textContent = `${tourPage + 1} of ${pages.length}`;
+  $("tour").scrollTop = 0;
+}
+
+// However the tour is closed, it isn't shown by itself again.
+async function tourSeen() {
+  if (!welcomePending) return;
+  welcomePending = false;
+  try { await api("POST", "/api/prefs", { welcome: false }); } catch { /* shown again next time */ }
+}
+
+function openGuide() {
+  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+  $("guide").showModal();
+  $("guide").scrollTop = 0;
+}
+
+// Each command in the guide gets a Copy button beside it.
+function addCopyButtons() {
+  document.querySelectorAll("#guide pre.cmd").forEach((pre) => {
+    const row = el("div", "cmd-row");
+    const button = el("button", "", "Copy");
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        button.textContent = "Copied";
+      } catch {
+        getSelection().selectAllChildren(pre);     // ready for Ctrl+C / long-press Copy
+        button.textContent = "Selected";
+      }
+      setTimeout(() => { button.textContent = "Copy"; }, 1800);
+    });
+    pre.replaceWith(row);
+    row.append(pre, button);
+  });
 }
 
 let widgetScript = "";                // fetched ahead, so Copy works on the tap itself
@@ -4176,6 +4495,13 @@ $("account-btn").addEventListener("click", () => { if (me) openAccount(); });
 $("account-add-form").addEventListener("submit", addPerson);
 $("account-password-form").addEventListener("submit", changeAccountPassword);
 $("sign-out").addEventListener("click", signOut);
+$("tour-next").addEventListener("click", () => showTourPage(tourPage + 1));
+$("tour-back").addEventListener("click", () => showTourPage(tourPage - 1));
+$("tour").addEventListener("close", tourSeen);       // ✕, Esc, Maybe later or Show me how
+$("tour-guide").addEventListener("click", openGuide);
+$("tour-btn").addEventListener("click", () => { $("account").close(); openTour(); });
+$("guide-btn").addEventListener("click", openGuide);
+addCopyButtons();
 $("copy-key").addEventListener("click", () => copyText(me.key, "Key copied."));
 $("copy-widget").addEventListener("click", () => widgetScript
   ? copyText(widgetScript, "Widget script copied. Paste it into a new script in the Scriptable app.")

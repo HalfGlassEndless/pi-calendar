@@ -226,9 +226,13 @@ the device you trust most first: everything already in Pi Calendar (events,
 tasks, notes, lists, files, the Private folder and phones set up for
 notifications) becomes the first account's.
 
+After that, a short **welcome tour** shows each new person around (it ends
+with an optional guide to building your own Pi Calendar server). Anyone can
+open both again from the person icon.
+
 The person icon at the top right holds your account: theme and wallpaper,
-people, your key, your password, and **Sign out**. Devices stay signed in for
-about a year.
+the tour and the guide, people, your key, your password, and **Sign out**.
+Devices stay signed in for about a year.
 
 ## On the iPhone or iPad
 
