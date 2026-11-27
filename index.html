@@ -356,6 +356,18 @@
     text-overflow: ellipsis;
   }
   .chip.task { --c: var(--gray); }
+  .chip.holiday { font-weight: 600; }
+  .day .num-row { display: flex; align-items: center; gap: 2px; }
+  .day .emo { display: none; font-size: 0.72rem; line-height: 1; letter-spacing: -1px; overflow: hidden; }
+  .item.holiday { cursor: default; }
+  .item.holiday:hover { background: none; }
+  .holiday-toggle { margin-top: 18px; font-size: 0.9rem; }
+  .holiday-toggle + .holiday-toggle { margin-top: 6px; }
+  .item.holiday.pagan { cursor: pointer; }
+  .item.holiday.pagan:hover { background: var(--raised); }
+  #holiday-body p { margin: 4px 0 0; line-height: 1.5; }
+  #holiday-body ul { margin: 4px 0 0; padding-left: 1.2em; line-height: 1.5; }
+  #holiday-body li + li { margin-top: 6px; }
   .agenda-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 8px; }
   .agenda-head h3 { flex: 1; margin: 0; font-size: 1.05rem; }
   .week-day { margin-top: 14px; }
@@ -415,6 +427,134 @@
   #cl-clear-checked { margin-top: 14px; }
 
   /* ----- Files ----- */
+  /* Path bar: Back, where you are (each step tappable), and grid/list */
+  .path-bar { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
+  .path-bar .back {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.2rem;
+  }
+  .path-bar .view-toggle { flex: none; min-width: 40px; min-height: 40px; font-size: 1.15rem; }
+  #crumbs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  #crumbs::-webkit-scrollbar { display: none; }
+  #crumbs a, #crumbs .here {
+    flex: none;
+    max-width: 14em;
+    padding: 6px 12px;
+    border-radius: var(--pill);
+    background: var(--card);
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #crumbs a:hover { color: var(--accent); background: var(--raised); }
+  #crumbs .here { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  #crumbs .sep { flex: none; color: var(--muted); }
+
+  /* Grid view: a tile per folder or file, with a picture where there is one */
+  #file-list.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    background: none;
+    overflow: visible;
+  }
+  #file-list.grid > .empty, #file-list.grid > .lock-panel { grid-column: 1 / -1; border-radius: var(--r-m); background: var(--card); }
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 6px 6px 8px;
+    border-radius: var(--r-m);
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tile:hover { background: var(--raised); }
+  .tile .pic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    background: var(--raised);
+    overflow: hidden;
+    font-size: 2.6rem;
+  }
+  .tile .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .play {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 1px 7px;
+    border-radius: var(--pill);
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+    font-size: 0.75rem;
+  }
+  .tile .name {
+    font-size: 0.82rem;
+    line-height: 1.25;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .tile .meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .more {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .tile .more:hover { background: rgb(0 0 0 / 0.75); }
+  .tile .tick {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgb(0 0 0 / 0.35);
+    color: var(--on-accent);
+    font-size: 14px;
+    line-height: 22px;
+    text-align: center;
+  }
+  .tile.picked { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
+  .tile.picked .tick { background: var(--accent); border-color: var(--accent); }
+  /* List view: a small picture in place of the icon */
+  .item .thumb-sm { flex: none; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--raised); }
   .crumbs {
     display: flex;
     flex-wrap: wrap;
@@ -642,6 +782,8 @@
     .fab { bottom: calc(92px + env(safe-area-inset-bottom)); right: 16px; }
     .day { min-height: 54px; padding: 3px; }
     .chip { font-size: 0; padding: 0; height: 5px; margin-top: 3px; background: var(--c, var(--green)); }
+    .day .emo { display: block; }
+    .day .num-row { flex-wrap: wrap; }
     .notes-grid { grid-template-columns: 1fr 1fr; }
   }
 </style>
@@ -731,6 +873,8 @@
       <div class="group" id="agenda-list"></div>
     </div>
     <div id="week-view" hidden></div>
+    <label class="inline holiday-toggle"><input type="checkbox" id="show-holidays"> 🎉 Show holidays (US)</label>
+    <label class="inline holiday-toggle"><input type="checkbox" id="show-pagan"> 🌿 Show the pagan Wheel of the Year (tap one for its lore and rituals)</label>
     <p class="subscribe">
       <a id="subscribe-link">Add to my phone's calendar</a>
       <span>(opens your Calendar app to subscribe)</span>
@@ -778,7 +922,11 @@
 
   <!-- Files: folders that live on the Pi -->
   <section id="view-files" hidden>
-    <div class="crumbs" id="crumbs"></div>
+    <div class="path-bar">
+      <button type="button" class="back" id="files-back" aria-label="Back to the folder above">←</button>
+      <nav class="crumbs" id="crumbs" aria-label="Folder path"></nav>
+      <button type="button" class="plain view-toggle" id="files-view" aria-label="Show as a list"></button>
+    </div>
     <div class="files-bar">
       <button class="primary" id="upload-btn">Upload a file</button>
       <button id="folder-btn">New folder</button>
@@ -847,7 +995,7 @@
     <label>Color</label>
     <div class="colors" id="e-colors"></div>
     <label for="e-tags">Tags (optional, separated by commas)</label>
-    <input id="e-tags" maxlength="300" placeholder="e.g. work, family">
+    <input id="e-tags" maxlength="300" placeholder="e.g. birthday, work, family (they get an emoji)">
     <label class="inline share-row" hidden><input type="checkbox" id="e-shared"> <span>👥 Shared with everyone</span></label>
     <label for="e-note">Note (optional)</label>
     <textarea id="e-note" rows="2" maxlength="5000"></textarea>
@@ -886,7 +1034,7 @@
     </div>
     <label class="inline"><input type="checkbox" id="t-important"> ★ Important: keep it at the top, and nag me when it's overdue</label>
     <label for="t-tags">Tags (optional, separated by commas)</label>
-    <input id="t-tags" maxlength="300">
+    <input id="t-tags" maxlength="300" placeholder="e.g. bills, chores, school">
     <label class="inline share-row" hidden><input type="checkbox" id="t-shared"> <span>👥 Shared with everyone</span></label>
     <label for="t-note">Details (optional)</label>
     <textarea id="t-note" rows="3" maxlength="5000"></textarea>
@@ -1026,6 +1174,17 @@
 </dialog>
 
 <!-- Settings: theme, wallpaper, and how much of it shows through -->
+<!-- A sabbat's lore and rituals (opened from the calendar) -->
+<dialog id="holiday" class="wide">
+  <div class="dialog-head">
+    <h2 id="holiday-title"></h2>
+    <button type="button" class="plain" data-close aria-label="Close">✕</button>
+  </div>
+  <div id="holiday-body"></div>
+  <div class="hint" style="margin-top: 14px">Dates are for the Northern Hemisphere; south of the equator the wheel turns the other way (Yule in June, Litha in December).</div>
+  <div class="actions"><span class="spacer"></span><button type="button" class="primary" data-close>Close</button></div>
+</dialog>
+
 <dialog id="look">
   <div class="dialog-head">
     <h2>Theme and wallpaper</h2>
@@ -1253,8 +1412,240 @@ function parseTags(text) {
     .filter((t) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
 }
 
+// ---------- Tag emojis ----------
+
+// Tags with these names get an emoji, so a birthday stands out on the
+// calendar. A tag that starts with an emoji of its own ("🎸 band") uses that.
+const TAG_EMOJI = {
+  birthday: "🎂", bday: "🎂", anniversary: "💍", wedding: "💒", holiday: "🎉", party: "🥳",
+  celebration: "🎉", vacation: "🏖️", travel: "✈️", trip: "✈️", flight: "✈️",
+  work: "💼", meeting: "👥", union: "✊", call: "📞", deadline: "⏳",
+  family: "👪", kid: "🧒", school: "🏫", class: "📚", study: "📚", homework: "📚",
+  doctor: "🩺", medical: "🩺", health: "🩺", dentist: "🦷", medicine: "💊", vet: "🐾",
+  pet: "🐾", dog: "🐶", cat: "🐱",
+  bill: "💵", payday: "💰", money: "💰", bank: "🏦", tax: "🧾",
+  gym: "🏋️", workout: "🏋️", fitness: "🏋️", run: "🏃", sport: "⚽", game: "🎮", gaming: "🎮",
+  music: "🎵", concert: "🎤", movie: "🎬", show: "📺", book: "📖",
+  dinner: "🍽️", lunch: "🍽️", food: "🍽️", date: "❤️", love: "❤️", church: "⛪",
+  home: "🏠", chore: "🧹", cleaning: "🧹", garden: "🌱", car: "🚗", shopping: "🛒", grocery: "🛒", groceries: "🛒",
+  // Holidays, for your own events ("Christmas at Grandma's" tagged christmas)
+  christmas: "🎄", xmas: "🎄", christmaseve: "🎄", thanksgiving: "🦃", friendsgiving: "🦃",
+  halloween: "🎃", trickortreat: "🎃", easter: "🐣", hanukkah: "🕎", chanukah: "🕎",
+  fourthofjuly: "🎇", "4thofjuly": "🎇", july4: "🎇", july4th: "🎇", independenceday: "🎇", fireworks: "🎆",
+  newyear: "🎆", newyears: "🎆", newyearseve: "🥂", nye: "🥂", valentine: "💝", valentinesday: "💝",
+  stpatrick: "☘️", stpatricksday: "☘️", stpaddy: "☘️", mothersday: "🌷", fathersday: "👔",
+  memorialday: "🇺🇸", laborday: "🛠️", veteransday: "🎖️", juneteenth: "✊🏾", mlkday: "✊🏿",
+  graduation: "🎓", babyshower: "🍼", funeral: "🕊️",
+};
+const OWN_EMOJI = /^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*)/u;
+
+function tagEmoji(tag) {
+  const own = tag.match(OWN_EMOJI);
+  if (own) return own[0];
+  const word = tag.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");   // "4th of July" → "4thofjuly"
+  return TAG_EMOJI[word] || TAG_EMOJI[word.replace(/s$/, "")] || "";
+}
+
+// The first emoji an event's or task's tags give it ("" if none)
+function itemEmoji(item) {
+  for (const tag of item.tags || []) {
+    const emoji = tagEmoji(tag);
+    if (emoji) return emoji;
+  }
+  return "";
+}
+
+// "Mom's birthday" → "🎂 Mom's birthday" (unless it already starts with it)
+function withEmoji(item, text) {
+  const emoji = itemEmoji(item);
+  return emoji && !item.title.startsWith(emoji) ? `${emoji} ${text}` : text;
+}
+
 function tagText(tags) {
-  return (tags || []).map((t) => "#" + t).join(" ");
+  return (tags || []).map((t) => {
+    const emoji = tagEmoji(t);
+    const word = t.replace(OWN_EMOJI, "").trim();
+    return emoji ? `${emoji} ${word ? "#" + word : ""}`.trim() : "#" + t;
+  }).join(" ");
+}
+
+// ---------- Holidays (worked out here for any year; nothing is stored) ----------
+
+// The nth weekday of a month (n = -1 for the last one); month 0 = January
+function nthWeekday(year, month, weekday, n) {
+  if (n > 0) return new Date(year, month, 1 + (weekday - new Date(year, month, 1).getDay() + 7) % 7 + 7 * (n - 1));
+  const last = new Date(year, month + 1, 0);
+  return new Date(year, month, last.getDate() - (last.getDay() - weekday + 7) % 7);
+}
+
+// Easter Sunday (the usual Western church reckoning)
+function easter(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  return new Date(year, month - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+
+const HOLIDAYS = [
+  ["🎆", "New Year's Day", (y) => new Date(y, 0, 1)],
+  ["✊🏿", "Martin Luther King Jr. Day", (y) => nthWeekday(y, 0, 1, 3)],
+  ["💝", "Valentine's Day", (y) => new Date(y, 1, 14)],
+  ["🇺🇸", "Presidents' Day", (y) => nthWeekday(y, 1, 1, 3)],
+  ["⏰", "Clocks go forward", (y) => nthWeekday(y, 2, 0, 2)],
+  ["☘️", "St. Patrick's Day", (y) => new Date(y, 2, 17)],
+  ["🐣", "Easter", easter],
+  ["🌷", "Mother's Day", (y) => nthWeekday(y, 4, 0, 2)],
+  ["🇺🇸", "Memorial Day", (y) => nthWeekday(y, 4, 1, -1)],
+  ["👔", "Father's Day", (y) => nthWeekday(y, 5, 0, 3)],
+  ["✊🏾", "Juneteenth", (y) => new Date(y, 5, 19)],
+  ["🎇", "Independence Day", (y) => new Date(y, 6, 4)],
+  ["🛠️", "Labor Day", (y) => nthWeekday(y, 8, 1, 1)],
+  ["🧭", "Indigenous Peoples' / Columbus Day", (y) => nthWeekday(y, 9, 1, 2)],
+  ["🎃", "Halloween", (y) => new Date(y, 9, 31)],
+  ["⏰", "Clocks go back", (y) => nthWeekday(y, 10, 0, 1)],
+  ["🎖️", "Veterans Day", (y) => new Date(y, 10, 11)],
+  ["🦃", "Thanksgiving", (y) => nthWeekday(y, 10, 4, 4)],
+  ["🎄", "Christmas Eve", (y) => new Date(y, 11, 24)],
+  ["🎄", "Christmas", (y) => new Date(y, 11, 25)],
+  ["🥂", "New Year's Eve", (y) => new Date(y, 11, 31)],
+];
+// The exact moment of a solstice or equinox (Meeus, "Astronomical Algorithms",
+// ch. 27; good to a minute or so). which: 0 = March, 1 = June, 2 = September, 3 = December.
+const SEASON_TERMS = [
+  [485, 324.96, 1934.136], [203, 337.23, 32964.467], [199, 342.08, 20.186], [182, 27.85, 445267.112],
+  [156, 73.14, 45036.886], [136, 171.52, 22518.443], [77, 222.54, 65928.934], [74, 296.72, 3034.906],
+  [70, 243.58, 9037.513], [58, 119.81, 33718.147], [52, 297.17, 150.678], [50, 21.02, 2281.226],
+  [45, 247.54, 29929.562], [44, 325.15, 31555.956], [29, 60.93, 4443.417], [18, 155.12, 67555.328],
+  [17, 288.79, 4562.452], [16, 198.04, 62894.029], [14, 199.76, 31436.921], [12, 95.39, 14577.848],
+  [12, 287.11, 31931.756], [12, 320.81, 34777.259], [9, 227.73, 1222.114], [8, 15.45, 16859.074],
+];
+const SEASON_MEAN = [
+  [2451623.80984, 365242.37404, 0.05169, -0.00411, -0.00057],
+  [2451716.56767, 365241.62603, 0.00325, 0.00888, -0.00030],
+  [2451810.21715, 365242.01767, -0.11575, 0.00337, 0.00078],
+  [2451900.05952, 365242.74049, -0.06223, -0.00823, 0.00032],
+];
+function seasonStart(year, which) {
+  const Y = (year - 2000) / 1000;
+  const jde0 = SEASON_MEAN[which].reduce((sum, k, i) => sum + k * Y ** i, 0);
+  const T = (jde0 - 2451545) / 36525;
+  const rad = Math.PI / 180;
+  const W = (35999.373 * T - 2.47) * rad;
+  const dl = 1 + 0.0334 * Math.cos(W) + 0.0007 * Math.cos(2 * W);
+  const S = SEASON_TERMS.reduce((sum, [A, B, C]) => sum + A * Math.cos((B + C * T) * rad), 0);
+  const jde = jde0 + 0.00001 * S / dl;
+  return new Date((jde - 2440587.5) * 86400000 - 69000);   // less ~69 s (TT → UTC)
+}
+
+// The Wheel of the Year: the eight sabbats of modern paganism, as kept in the
+// Northern Hemisphere. Each has its lore and some ways to honor it.
+const PAGAN_HOLIDAYS = [
+  { emoji: "🕯️", name: "Imbolc", when: (y) => new Date(y, 1, 1),
+    lore: "Imbolc is the old Gaelic festival of first spring, halfway between the winter solstice and the spring equinox. The name is often read as Old Irish \"i mbolg\", \"in the belly\", for the ewes heavy with lambs and coming into milk. It belongs to Brigid, goddess of the hearth, poetry, smithcraft and healing wells, who lived on as Saint Brigid. Folk said that on Brigid's Eve she walked the land and blessed any house that made her welcome. Watching whether a badger or serpent came out of its den to forecast the weather is the root of Groundhog Day.",
+    rituals: ["Weave a Brigid's cross from rushes or straw and hang it over the door for a year's protection.",
+              "Leave a strip of cloth (a brat Bríde) outside on the eve for Brigid to bless; keep it for healing.",
+              "Light every candle in the house, or one on the hearth, to welcome back the light.",
+              "Spring-clean, especially the hearth and kitchen, to make room for the new season.",
+              "Visit a spring or well, or bless a bowl of water, and pour some out as an offering."] },
+  { emoji: "🐇", name: "Ostara", when: (y) => seasonStart(y, 0), exact: "spring equinox",
+    lore: "Ostara is the spring equinox, when day and night stand equal and the light starts to win. The monk Bede wrote in the 700s that the Anglo-Saxons named April for Ēostre, a goddess whose feasts were held then; Jacob Grimm later gave her the German form Ostara, and modern pagans took it for this sabbat. Hares and eggs, old signs of fertility and new life, belong to the season, and both found their way into Easter.",
+    rituals: ["Dye or paint eggs with symbols of what you want to grow this year.",
+              "Plant seeds, indoors or out, and name an intention for each one.",
+              "Take a walk and look for the first buds and flowers; bring a few home for the table.",
+              "At the equinox moment, sit with the balance of light and dark: what to keep, what to let go.",
+              "Leave seeds or bread out for the birds and wild things."] },
+  { emoji: "🔥", name: "Beltane", when: (y) => new Date(y, 4, 1),
+    lore: "Beltane, \"bright fire\", is the Gaelic May Day and the start of summer, opposite Samhain on the wheel. In Ireland and Scotland every hearth was put out and relit from the great Beltane fire, and cattle were driven between two bonfires to protect them before they went to summer pasture. The veil to the Otherworld was thin, and the fair folk were out and about. Flowers, the May bush and the maypole celebrate the land in full bloom, and it was a favored time for love and handfastings.",
+    rituals: ["Light a bonfire or a candle; jump a small fire (safely!) or walk between two candles for luck.",
+              "Wash your face in the dew at dawn on May morning, said to bring beauty for the year.",
+              "Make a flower crown, or decorate a hawthorn or a May bush with ribbons and flowers.",
+              "Dance round a maypole, or simply dance.",
+              "Leave milk, honey or oatcakes out for the fair folk."] },
+  { emoji: "☀️", name: "Litha", when: (y) => seasonStart(y, 1), exact: "summer solstice",
+    lore: "Litha is Midsummer, the summer solstice: the longest day, when the sun stands at its height before the year begins to darken. Bede recorded Līþa as the Anglo-Saxon name for the months around the solstice. Across Europe, people lit bonfires on Midsummer Eve, rolled burning wheels downhill and gathered herbs like St. John's wort, believed to be at their most powerful that night. At Stonehenge, the sun rises over the Heel Stone on this morning.",
+    rituals: ["Get up to watch the sunrise, or stay up through the shortest night.",
+              "Light a bonfire or a candle and give thanks for the sun's strength.",
+              "Gather herbs and flowers (St. John's wort, lavender, chamomile) and dry them for the year.",
+              "Make sun water: leave a jar of water in the sunlight all day.",
+              "Spend the day outside; picnic in the longest light of the year."] },
+  { emoji: "🌾", name: "Lughnasadh (Lammas)", when: (y) => new Date(y, 7, 1),
+    lore: "Lughnasadh is the Gaelic first-harvest festival. Irish legend says the god Lugh founded it as funeral games for his foster-mother Tailtiu, who died of exhaustion after clearing the plains of Ireland for farming. There were fairs, games, matchmaking and trial marriages, and people climbed hills to pick the first bilberries. In England it was Lammas, \"loaf-mass\", when bread baked from the first wheat was taken to church to be blessed.",
+    rituals: ["Bake bread from scratch, and share the first loaf (or leave a piece outside as an offering).",
+              "Climb a hill, or go berry-picking.",
+              "Play games or hold a friendly contest in Lugh's honor; he was master of every skill.",
+              "Make a corn dolly from the last stalks of grain or from wheat stems.",
+              "Take stock of what you've reaped this year, and what you're still growing."] },
+  { emoji: "🍎", name: "Mabon", when: (y) => seasonStart(y, 2), exact: "autumn equinox",
+    lore: "Mabon is the autumn equinox and the second harvest: day and night are equal again, but now the dark is gaining. The name was given in the 1970s, after Mabon ap Modron of Welsh myth, a divine son stolen from his mother when three nights old and later rescued. The old harvest-home feasts, held when the last crops came in, are its roots. It's a pagan thanksgiving for apples, grapes, squash and the year's abundance.",
+    rituals: ["Hold a harvest feast with seasonal food: apples, squash, bread, cider or wine.",
+              "Write down what you're grateful for from this year's \"harvest\".",
+              "Give to a food bank or share your abundance with someone who needs it.",
+              "Go apple picking; cut an apple across to find the five-pointed star inside.",
+              "At the equinox, balance the house: tidy, give away what you don't need."] },
+  { emoji: "🌑", name: "Samhain", when: (y) => new Date(y, 9, 31),
+    lore: "Samhain (say \"SOW-in\") is the Gaelic end of harvest and beginning of winter, the dark half of the year. Many pagans keep it as their new year. On this night the veil between the living and the dead was thinnest: spirits and the aos sí roamed, so people lit bonfires, set out food for the dead, and went guising, disguised so the spirits would not know them. Turnip lanterns and fortune-telling with apples and nuts came down to us as Halloween.",
+    rituals: ["Set up an altar to your ancestors with photos, candles and their favorite foods.",
+              "Hold a dumb supper: a silent meal with a place set for those who have died.",
+              "Carve a lantern (a turnip, for the old way) to guide spirits and ward off the unfriendly ones.",
+              "Try divination: tarot, scrying, or peeling an apple in one strip and reading the initial it makes.",
+              "Reflect on the year that's ending and write down what to leave behind; burn it safely."] },
+  { emoji: "🌲", name: "Yule", when: (y) => seasonStart(y, 3), exact: "winter solstice",
+    lore: "Yule is the winter solstice, the longest night, after which the sun is reborn and the days grow longer. Jól was the Germanic and Norse midwinter feast, with drinking, sacrifice and oaths; Bede tells of Mōdraniht, \"Mothers' Night\", kept by the Anglo-Saxons at this time. The Yule log, evergreens, holly and mistletoe, the Yule goat and wassailing are all old midwinter customs, many of them carried on in Christmas.",
+    rituals: ["Burn a Yule log, or a candle on one, and keep a piece to light next year's.",
+              "Stay up through the longest night and greet the returning sun at dawn.",
+              "Deck the house with evergreens, holly and ivy, signs that life goes on through winter.",
+              "Go wassailing: sing to the apple trees and pour cider on their roots for a good harvest.",
+              "Give gifts, especially handmade ones, and leave food out for the birds."] },
+];
+
+const holidayYears = new Map();       // year → { "2026-11-26": [{ emoji, name, … }] }
+
+function holidaysOn(dateStr) {
+  const year = Number(dateStr.slice(0, 4));
+  if (!holidayYears.has(year)) {
+    const days = {};
+    HOLIDAYS.forEach(([emoji, name, when]) => (days[isoDate(when(year))] ||= []).push({ emoji, name }));
+    PAGAN_HOLIDAYS.forEach((h) => {
+      const at = h.when(year);
+      (days[isoDate(at)] ||= []).push({ ...h, pagan: true, at });
+    });
+    holidayYears.set(year, days);
+  }
+  return (holidayYears.get(year)[dateStr] || [])
+    .filter((h) => (h.pagan ? look.pagan === true : look.holidays !== false));
+}
+
+function holidayRow(h) {
+  const row = el(h.pagan ? "button" : "div", "item holiday" + (h.pagan ? " pagan" : ""));
+  paint(row, h.pagan ? "green" : "orange");
+  row.append(el("span", "bar"), el("span", "when", h.pagan ? "Sabbat" : "Holiday"));
+  const body = el("span", "body");
+  body.append(el("div", "title", `${h.emoji} ${h.name}`));
+  if (h.pagan) {
+    body.append(el("div", "meta", h.exact
+      ? `${h.exact[0].toUpperCase() + h.exact.slice(1)} at ${h.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · Lore and rituals`
+      : "Lore and rituals"));
+    row.addEventListener("click", () => openHoliday(h));
+  }
+  row.append(body);
+  return row;
+}
+
+function openHoliday(h) {
+  $("holiday-title").textContent = `${h.emoji} ${h.name}`;
+  const box = $("holiday-body");
+  box.replaceChildren();
+  box.append(el("div", "hint", longDate(h.at) + (h.exact
+    ? ` · the ${h.exact} is at ${h.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+    : " · from sunset the evening before")));
+  box.append(el("div", "section", "LORE"), el("p", "", h.lore));
+  box.append(el("div", "section", "WAYS TO HONOR IT"));
+  const list = el("ul");
+  h.rituals.forEach((r) => list.append(el("li", "", r)));
+  box.append(list);
+  $("holiday").showModal();
 }
 
 async function api(method, path, body) {
@@ -1350,6 +1741,7 @@ function taskOrder(a, b) {
 function dayItems(dateStr, { includeOverdue = false } = {}) {
   const tasksDue = tasks.filter((t) => !t.done && t.due_date === dateStr && (includeOverdue || !isOverdue(t)));
   return [
+    ...holidaysOn(dateStr).map((h) => ({ kind: "holiday", time: "", item: h })),
     ...eventsOn(fromIso(dateStr)).map((x) => ({ kind: "event", time: sortTime(x), ...x })),
     ...tasksDue.map((t) => ({ kind: "task", time: t.due_time || "", item: t })),
   ].sort((a, b) => a.time.localeCompare(b.time));
@@ -1385,7 +1777,7 @@ function eventRow({ e, part }) {
   const when = e.all_day ? "All day" : part === 0 ? niceTime(e.time) : part < length ? "All day" : "Ends";
   row.append(el("span", "bar"), el("span", "when", when));
   const body = el("span", "body");
-  body.append(el("div", "title", e.title));
+  body.append(el("div", "title", withEmoji(e, e.title)));
   const meta = [
     length ? `Day ${part + 1} of ${length + 1}` : "",
     !e.all_day && e.end && part === length ? `until ${niceTime(e.end)}` : "",
@@ -1417,7 +1809,7 @@ function taskRow(t, { hideDue = false } = {}) {
   });
 
   const body = el("span", "body");
-  body.append(el("div", "title", t.title));
+  body.append(el("div", "title", withEmoji(t, t.title)));
   const due = t.due_date && !hideDue
     ? (isOverdue(t) ? "Overdue: " : "") + dayLabel(t.due_date) + (t.due_time ? " " + niceTime(t.due_time) : "")
     : (t.due_time && hideDue ? niceTime(t.due_time) : "");
@@ -1433,6 +1825,7 @@ function taskRow(t, { hideDue = false } = {}) {
 }
 
 function dayItemRow(x) {
+  if (x.kind === "holiday") return holidayRow(x.item);
   return x.kind === "event" ? eventRow(x) : taskRow(x.item, { hideDue: true });
 }
 
@@ -1495,6 +1888,8 @@ function renderCalendar() {
     b.classList.toggle("active", b.dataset.mode === calMode));
   $("month-view").hidden = calMode !== "month";
   $("week-view").hidden = calMode !== "week";
+  $("show-holidays").checked = look.holidays !== false;
+  $("show-pagan").checked = look.pagan === true;
   if (calMode === "week") renderWeek();
   else renderMonth();
 }
@@ -1516,7 +1911,10 @@ function renderMonth() {
     if (day.getMonth() !== shown.getMonth()) cell.classList.add("other");
     if (dayStr === todayStr) cell.classList.add("today");
     if (dayStr === selected) cell.classList.add("selected");
-    cell.append(el("div", "num", day.getDate()));
+    const top = el("div", "num-row");
+    top.append(el("span", "num", day.getDate()));
+    cell.append(top);
+    const emojis = new Set();         // shown by the number on a phone, where chips are just bars
 
     // Clicking anywhere in a day just picks that day; its items are
     // opened from the list underneath.
@@ -1526,18 +1924,29 @@ function renderMonth() {
       $("agenda").scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
+    holidaysOn(dayStr).forEach((h) => {
+      const chip = el("div", "chip holiday", `${h.emoji} ${h.name}`);
+      paint(chip, h.pagan ? "green" : "orange");
+      chip.title = h.name;
+      cell.append(chip);
+      emojis.add(h.emoji);
+    });
     eventsOn(day).forEach(({ e, part }) => {
-      const label = e.all_day || part > 0 ? e.title : `${niceTime(e.time)} ${e.title}`;
+      const title = withEmoji(e, e.title);
+      const label = e.all_day || part > 0 ? title : `${niceTime(e.time)} ${title}`;
       const chip = el("div", "chip", label);
       paint(chip, e.color);
       chip.title = label;
       cell.append(chip);
+      if (itemEmoji(e)) emojis.add(itemEmoji(e));
     });
     tasks.filter((t) => !t.done && t.due_date === dayStr).forEach((t) => {
-      const chip = el("div", "chip task", `☐ ${t.title}`);
+      const chip = el("div", "chip task", `☐ ${withEmoji(t, t.title)}`);
       chip.title = chip.textContent;
       cell.append(chip);
+      if (itemEmoji(t)) emojis.add(itemEmoji(t));
     });
+    if (emojis.size) top.append(el("span", "emo", [...emojis].slice(0, 2).join("")));
     grid.append(cell);
   }
 
@@ -2388,16 +2797,22 @@ function drawFiles() {
   const parts = path ? path.split("/") : [];
   ["Files", ...parts].forEach((label, i) => {
     if (i === parts.length) {
-      crumbs.append(el("span", "", label));
+      crumbs.append(el("span", "here", label));
     } else {
       const link = el("a", "", label);
       link.href = folderHash(parts.slice(0, i).join("/"));
       crumbs.append(link, el("span", "sep", "›"));
     }
   });
+  crumbs.scrollLeft = crumbs.scrollWidth;     // a long path shows its end
+  $("files-back").hidden = !parts.length;
+  $("files-view").textContent = filesView === "grid" ? "☰" : "▦";
+  $("files-view").title = filesView === "grid" ? "Show as a list" : "Show as pictures";
+  $("files-view").setAttribute("aria-label", $("files-view").title);
 
   const list = $("file-list");
   list.replaceChildren();
+  list.classList.toggle("grid", filesView === "grid");
   const ready = files.path === path;
   const ok = ready && !files.error;
   // Ticks belong to one folder: going anywhere else forgets them.
@@ -2423,11 +2838,107 @@ function drawFiles() {
   else {
     files.entries.forEach((entry) => list.append(fileRow(entry, path)));
     // Until a password is chosen, offer to make the locked folder.
-    if (!path && files.private && !files.private.setup) list.append(privateSetupRow());
+    if (!path && files.private && !files.private.setup) {
+      list.append(filesView === "grid" ? privateSetupTile() : privateSetupRow());
+    }
     if (!list.children.length) {
       list.append(el("div", "empty", path ? "This folder is empty." : "No files yet. Tap Upload a file to add some."));
     }
   }
+}
+
+// ----- Thumbnails, and the grid view -----
+
+let filesView = "grid";               // "grid" (pictures) or "list"; remembered per device
+try { filesView = localStorage.getItem("pi-cal-files-view") || "grid"; } catch { /* default */ }
+
+function thumbUrl(full, entry) {
+  return `/thumbs/${encodePath(full)}?v=${encodeURIComponent(entry.modified + "-" + entry.size)}`;
+}
+
+// The picture for a tile or row: a thumbnail if the Pi can make one,
+// otherwise (or if it fails) the file's icon.
+function filePicture(entry, full, small) {
+  const icon = () => el("span", small ? "icon" : "", fileIcon(entry));
+  if (!entry.thumb) return icon();
+  const img = el("img", small ? "thumb-sm" : "");
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.addEventListener("error", () => img.replaceWith(icon()));
+  img.src = thumbUrl(full, entry);
+  return img;
+}
+
+function isVideo(entry) {
+  return showAs(entry.name) === "video";
+}
+
+function fileTile(entry, folder) {
+  const full = joinPath(folder, entry.name);
+  const special = entry.private || entry.shared;
+  const picking = selecting && !special;
+  const on = picking && picked.has(entry.name);
+  const tile = el(picking ? "div" : "a", "tile" + (on ? " picked" : ""));
+  const pic = el("span", "pic");
+  if (entry.shared) pic.append("👥");
+  else if (entry.private) pic.append(privateUnlocked ? "🔓" : "🔒");
+  else {
+    pic.append(filePicture(entry, full, false));
+    if (isVideo(entry)) pic.append(el("span", "play", "▶"));
+  }
+  const meta = entry.shared ? (entry.offline ? "Drive locked" : "Everyone sees this")
+    : entry.private ? (privateUnlocked ? "Unlocked" : "Locked")
+    : entry.folder ? "Folder" : `${niceSize(entry.size)} · ${fileDate(entry.modified)}`;
+  tile.append(pic, el("span", "name", entry.name), el("span", "meta", meta));
+  tile.title = entry.name;
+
+  if (picking) {
+    tile.append(el("span", "tick", on ? "✓" : ""));
+    tile.setAttribute("role", "checkbox");
+    tile.setAttribute("aria-checked", on);
+    tile.tabIndex = 0;
+    const toggle = () => {
+      if (!picked.delete(entry.name)) picked.add(entry.name);
+      drawFiles();
+    };
+    tile.addEventListener("click", toggle);
+    tile.addEventListener("keydown", (event) => {
+      if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
+    });
+    return tile;
+  }
+  if (entry.folder) {
+    tile.href = folderHash(full);
+  } else {
+    tile.href = fileUrl(full);
+    tile.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+      event.preventDefault();
+      openViewer(entry, folder);
+    });
+  }
+  if (!special) {
+    const more = el("button", "more", "⋯");
+    more.type = "button";
+    more.setAttribute("aria-label", `Rename, move or delete ${entry.name}`);
+    more.addEventListener("click", (event) => {
+      event.preventDefault();                 // don't also open the file
+      event.stopPropagation();
+      openFileDialog(entry, folder);
+    });
+    tile.append(more);
+  }
+  return tile;
+}
+
+function privateSetupTile() {
+  const tile = el("button", "tile");
+  tile.type = "button";
+  const pic = el("span", "pic", "🔒");
+  tile.append(pic, el("span", "name", "Private"), el("span", "meta", "Set a password"));
+  tile.addEventListener("click", openPrivateDialog);
+  return tile;
 }
 
 function inPrivate(path) {
@@ -2461,7 +2972,7 @@ function pickRow(entry) {
   const body = el("span", "body");
   body.append(el("div", "title", entry.name),
               el("div", "meta", entry.folder ? "Folder" : `${niceSize(entry.size)} · ${fileDate(entry.modified)}`));
-  row.append(el("span", "check", on ? "✓" : ""), el("span", "icon", fileIcon(entry)), body);
+  row.append(el("span", "check", on ? "✓" : ""), filePicture(entry, joinPath(filesPath(), entry.name), true), body);
   const toggle = () => {
     if (!picked.delete(entry.name)) picked.add(entry.name);
     drawFiles();
@@ -2548,6 +3059,7 @@ async function movePicked(event) {
 }
 
 function fileRow(entry, folder) {
+  if (filesView === "grid") return fileTile(entry, folder);
   if (selecting && !entry.private && !entry.shared) return pickRow(entry);
   const full = joinPath(folder, entry.name);
   const row = el("div", "item file");
@@ -2585,7 +3097,7 @@ function fileRow(entry, folder) {
     return row;
   }
   body.append(el("div", "meta", entry.folder ? "Folder" : `${niceSize(entry.size)} · ${fileDate(entry.modified)}`));
-  open.append(el("span", "icon", fileIcon(entry)), body);
+  open.append(filePicture(entry, full, true), body);
   const more = el("button", "plain more", "⋯");
   more.type = "button";
   more.setAttribute("aria-label", `Rename, move or delete ${entry.name}`);
@@ -3629,6 +4141,18 @@ $("subscribe-copy").addEventListener("click", async (event) => {
     $("subscribe-note").textContent = " Couldn't copy here; open Pi Calendar at its https:// address.";
   }
 });
+// Holidays on or off: remembered for this person, on every device
+$("show-holidays").addEventListener("change", async (event) => {
+  applyLook({ holidays: event.target.checked });
+  render();
+  try { await api("POST", "/api/prefs", { holidays: look.holidays }); } catch { /* kept on this device */ }
+});
+$("show-pagan").addEventListener("change", async (event) => {
+  applyLook({ pagan: event.target.checked });
+  render();
+  try { await api("POST", "/api/prefs", { pagan: look.pagan }); } catch { /* kept on this device */ }
+});
+
 $("look-btn").addEventListener("click", async () => {
   $("account").close();
   $("look-error").textContent = "";
@@ -3660,6 +4184,15 @@ $("viewer-in").addEventListener("click", () => setZoom(viewerZoom * 1.5));
 $("viewer-out").addEventListener("click", () => setZoom(viewerZoom / 1.5 < 1.2 ? 1 : viewerZoom / 1.5));
 // Backing out of the unlock box also drops whatever was waiting on it.
 $("private-dialog").addEventListener("close", () => { afterUnlock = null; });
+$("files-back").addEventListener("click", () => {
+  const parts = filesPath().split("/").filter(Boolean);
+  location.hash = folderHash(parts.slice(0, -1).join("/"));
+});
+$("files-view").addEventListener("click", () => {
+  filesView = filesView === "grid" ? "list" : "grid";
+  try { localStorage.setItem("pi-cal-files-view", filesView); } catch { /* still switches */ }
+  drawFiles();
+});
 $("select-btn").addEventListener("click", () => {
   selecting = !selecting;
   picked.clear();

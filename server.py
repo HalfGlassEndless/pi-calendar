@@ -18,6 +18,7 @@ import re
 import secrets
 import shutil
 import sqlite3
+import subprocess
 import sys
 import threading
 import time as clock
@@ -33,6 +34,10 @@ try:
     import webpush        # phone notifications; needs python3-cryptography
 except ImportError:
     webpush = None
+try:                      # pictures' thumbnails in Files; needs python3-pil
+    from PIL import Image as PILImage, ImageOps
+except ImportError:
+    PILImage = None
 try:                      # Face ID for the Private folder needs it too
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives import hashes, serialization
@@ -70,6 +75,15 @@ OTHERS_DRIVE = os.environ.get("PI_CAL_OTHERS_FILES_DRIVE", "")
 KEEP_FREE = 200 * 1024 * 1024       # never fill the drive to the very last byte
 CHUNK = 1024 * 1024                 # files are copied a megabyte at a time
 UPLOAD_PREFIX = ".upload-"          # hidden name a file has while it's arriving
+# Thumbnails for the Files tab: made on first view and kept in a hidden
+# ".thumbs" folder next to the files (so a locked Private folder's previews
+# stay inside it, on the same drive). Videos need ffmpeg on the server.
+THUMB_FOLDER = ".thumbs"
+THUMB_SIZE = 400
+THUMB_PICTURES = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".tif", ".tiff"}
+THUMB_VIDEOS = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}
+FFMPEG = shutil.which("ffmpeg")
+THUMB_SLOTS = threading.BoundedSemaphore(2)     # a Pi makes two at a time, at most
 # The locked folder at the top of Files, and how long it stays open
 # after you last touched it.
 PRIVATE_NAME = "Private"
@@ -622,7 +636,8 @@ PICTURE_KINDS = {b"\xff\xd8\xff": "image/jpeg", b"\x89PNG": "image/png", b"RIFF"
 
 
 def get_prefs():
-    prefs = {"theme": "auto", "wallpaper": "none", "strength": 50, "photo": "", "photo_type": ""}
+    prefs = {"theme": "auto", "wallpaper": "none", "strength": 50, "photo": "", "photo_type": "",
+             "holidays": True, "pagan": False}
     try:
         prefs.update(json.loads(get_setting(f"prefs:{my_id()}") or "{}"))
     except ValueError:
@@ -639,6 +654,9 @@ def save_prefs(changes):
     strength = changes.get("strength")
     if isinstance(strength, (int, float)) and not isinstance(strength, bool):
         prefs["strength"] = max(0, min(100, int(strength)))
+    for key in ("holidays", "pagan"):                 # show the built-in holidays?
+        if isinstance(changes.get(key), bool):
+            prefs[key] = changes[key]
     for key in ("photo", "photo_type"):               # set only by save_wallpaper
         if key in changes.get("_photo", {}):
             prefs[key] = changes["_photo"][key]
@@ -1017,6 +1035,8 @@ def file_entry(path):
              "modified": datetime.fromtimestamp(info.st_mtime).isoformat(timespec="seconds")}
     if path == private_folder():
         entry["private"] = True
+    elif not folder and thumb_kind(path):
+        entry["thumb"] = True
     return entry
 
 
@@ -1103,6 +1123,8 @@ def move_entry(rel, to_folder, name):
     with FILES_LOCK:
         if os.path.lexists(target):
             raise FilesError("Something there already has that name.", 409)
+        if source.is_file():
+            forget_thumbs(source)
         try:
             source.rename(target)
         except OSError as err:
@@ -1110,6 +1132,75 @@ def move_entry(rel, to_folder, name):
                 raise
             shutil.move(source, target)     # to another drive: copy across, then remove
     return file_entry(target)
+
+
+def thumb_kind(path):
+    """"picture" or "video" if this server can make a thumbnail of it."""
+    suffix = path.suffix.lower()
+    if PILImage and suffix in THUMB_PICTURES:
+        return "picture"
+    if FFMPEG and suffix in THUMB_VIDEOS:
+        return "video"
+    return None
+
+
+def thumb_key(path):
+    return hashlib.sha1(path.name.encode()).hexdigest()[:16]
+
+
+def forget_thumbs(path):
+    """A file was moved, renamed or deleted: its old thumbnails go too."""
+    for old in (path.parent / THUMB_FOLDER).glob(f"{thumb_key(path)}-*"):
+        old.unlink(missing_ok=True)
+
+
+def make_thumb(path, out, kind):
+    if kind == "picture":
+        with PILImage.open(path) as picture:
+            picture.draft("RGB", (THUMB_SIZE * 2, THUMB_SIZE * 2))   # quick for big JPEGs
+            picture = ImageOps.exif_transpose(picture).convert("RGB")
+            picture.thumbnail((THUMB_SIZE, THUMB_SIZE))
+            picture.save(out, "JPEG", quality=78)
+        return
+    # A still from one second in (or the very start, for a short clip).
+    for at in ("1", "0"):
+        subprocess.run([FFMPEG, "-nostdin", "-loglevel", "error", "-ss", at, "-i", str(path),
+                        "-frames:v", "1", "-vf",
+                        f"scale={THUMB_SIZE}:{THUMB_SIZE}:force_original_aspect_ratio=decrease",
+                        "-q:v", "5", "-f", "image2", "-y", str(out)],
+                       timeout=60, check=False, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if out.is_file() and out.stat().st_size:
+            return
+    raise OSError("ffmpeg made no picture")
+
+
+def thumbnail(rel):
+    """The thumbnail file for one picture or video, made the first time it's
+    asked for. A file that can't be previewed is remembered, not retried."""
+    path = find_path(rel)
+    kind = path.is_file() and thumb_kind(path)
+    if not kind:
+        raise FilesError("No preview", 404)
+    info = path.stat()
+    stem = f"{thumb_key(path)}-{int(info.st_mtime)}-{info.st_size}"
+    cache = path.parent / THUMB_FOLDER
+    thumb, failed = cache / f"{stem}.jpg", cache / f"{stem}.none"
+    with THUMB_SLOTS:
+        if not thumb.is_file() and not failed.exists():
+            cache.mkdir(exist_ok=True)
+            forget_thumbs(path)                     # older versions of this file
+            part = cache / f".part-{new_id()}.jpg"
+            try:
+                make_thumb(path, part, kind)
+                part.rename(thumb)
+            except Exception as err:                # a damaged or unusual file
+                part.unlink(missing_ok=True)
+                failed.touch()
+                print(f"No thumbnail for {path.name}: {err}")
+    if not thumb.is_file():
+        raise FilesError("No preview", 404)
+    return path, thumb
 
 
 def delete_entry(rel):
@@ -1123,6 +1214,7 @@ def delete_entry(rel):
         shutil.rmtree(path)
     else:
         path.unlink()
+        forget_thumbs(path)
 
 
 def how_to_send(name):
@@ -1620,7 +1712,7 @@ class Handler(BaseHTTPRequestHandler):
         REQUEST.user = user
         # Only file requests count as "using" the ticket and keep it alive.
         REQUEST.unlocked = bool(user) and ticket_ok(self.ticket()) \
-            if route.startswith(("/api/files", "/files/", "/api/private")) else False
+            if route.startswith(("/api/files", "/files/", "/thumbs/", "/api/private")) else False
         if user or route in PUBLIC:
             return True
         self.send_json({"error": "Sign in first.", "signin": True}, 401)
@@ -1836,7 +1928,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.check_ticket():
             return
         if route in ("/", "/index.html"):
-            self.send_body((BASE / "index.html").read_bytes(), "text/html; charset=utf-8")
+            # Always check for a newer copy, so an update shows up straight away.
+            self.send_body((BASE / "index.html").read_bytes(), "text/html; charset=utf-8",
+                           cache="no-cache")
         elif route in ("/icon.png", "/favicon.ico", "/apple-touch-icon.png"):
             # Your own icon, if you've put one next to server.py as icon.local.png
             icon = BASE / "icon.local.png"
@@ -1894,6 +1988,18 @@ class Handler(BaseHTTPRequestHandler):
             self.files_reply(all_folders)
         elif route.startswith("/files/"):
             self.send_file(unquote(route.removeprefix("/files/")))
+        elif route.startswith("/thumbs/"):
+            try:
+                path, thumb = thumbnail(unquote(route.removeprefix("/thumbs/")))
+                body = thumb.read_bytes()
+            except FilesError as err:
+                return self.send_json({"error": str(err)}, err.status)
+            except OSError:
+                return self.send_json({"error": "No preview"}, 404)
+            # The address carries the file's date, so a changed file gets a new
+            # one; Private previews are never kept by the browser.
+            self.send_body(body, "image/jpeg",
+                           cache="no-store" if is_private(path) else "private, max-age=31536000")
         elif (target := self.api_target()) and not target[1]:
             self.send_json(list_items(target[0]))
         else:
@@ -2049,6 +2155,10 @@ if __name__ == "__main__":
         print("Phone notifications off: install python3-cryptography to turn them on.")
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"Pi Calendar running on http://{HOST}:{PORT}  (Ctrl+C to stop)")
+    if not PILImage:
+        print("No picture thumbnails in Files: install python3-pil to turn them on.")
+    if not FFMPEG:
+        print("No video thumbnails in Files: install ffmpeg to turn them on.")
     print(f"Files are kept in {FILES_DIR}" +
           (f"; other people's and Shared in {OTHERS_DIR}" if OTHERS_DIR else ""))
     try:

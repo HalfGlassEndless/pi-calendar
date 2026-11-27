@@ -51,10 +51,20 @@ opening your home network to the internet.
 - **Calendar:** month and week views; all-day and multi-day events; repeats
   daily, weekly (on chosen days), monthly or yearly, every N; colours,
   locations, tags and several alerts per event.
+- **Holidays:** major US holidays (plus Easter and the clock changes) show on
+  the calendar for any year; turn them off under the calendar. The pagan
+  Wheel of the Year (Imbolc, Ostara, Beltane, Litha, Lughnasadh, Mabon,
+  Samhain, Yule) can be turned on there too: solstices and equinoxes fall on
+  their exact astronomical day, and tapping a sabbat shows its lore and some
+  ways to honor it.
+- **Tag emojis:** common tags get an emoji in front of the title (`birthday`
+  🎂, `holiday` 🎉, `work` 💼, `bills` 💵, `doctor` 🩺, …), and a tag that
+  starts with its own emoji, like `🎸 band`, uses that one.
 - **Tasks:** lists, due dates and times, alerts, and ★ important tasks that
   nag every 15 minutes while overdue (8 AM to 10 PM only).
 - **Notes** and **Lists** (reusable checklists like groceries or packing).
-- **Files:** upload from phone or laptop into folders on the server; open
+- **Files:** upload from phone or laptop into folders on the server, shown as
+  a grid of thumbnails or a list, with a tappable path and a Back button; open
   pictures, video, sound, PDFs and text inside the app with zoom; move,
   rename, download, share and delete. Drag and drop on a laptop.
 - **People:** each person signs in and has their own space. Tick **👥 Shared**
@@ -93,8 +103,10 @@ internet.
 - **The server:** Python 3.9 or newer. A Raspberry Pi 3, 4 or 5 running
   Raspberry Pi OS is plenty; any Linux, macOS or Windows machine works too.
 - **`python3-cryptography`** (optional but recommended): needed for phone
-  notifications and Face ID. Everything else uses only the Python standard
-  library.
+  notifications and Face ID.
+- **`python3-pil`** and **`ffmpeg`** (optional): thumbnails of pictures and
+  videos in Files. Without them Files shows icons instead.
+- Everything else uses only the Python standard library.
 - **Tailscale** on the server and on every phone, tablet and laptop that uses
   it. The free plan is enough.
 - **For notifications on iPhone/iPad:** iOS 16.4 or newer, the `https://`
@@ -117,7 +129,7 @@ Change both to suit you.
 2. **Install the one extra package:**
 
    ```bash
-   sudo apt update && sudo apt install -y python3 python3-cryptography git
+   sudo apt update && sudo apt install -y python3 python3-cryptography python3-pil ffmpeg git
    ```
 
 3. **Get Pi Calendar:**
@@ -284,6 +296,15 @@ them over SSH, Samba or a file manager.
   `PI_CAL_OTHERS_FILES_DRIVE`) to where the drive is mounted. While it's
   unplugged or locked, the Files tab says so instead of quietly filling the SD
   card.
+- **Finding your way:** the bar at the top shows where you are; tap any
+  folder in it to jump there, or **←** to go up one. The button at its right
+  switches between pictures (grid) and a list; each device remembers its
+  choice.
+- **Thumbnails:** made the first time a picture or video is shown (so the
+  first look at a big folder takes a moment) and kept in a hidden `.thumbs`
+  folder next to the files. They stay on the same drive as the files, so a
+  Private folder's thumbnails stay inside it. Pictures need `python3-pil`,
+  videos need `ffmpeg`.
 - **Opening files:** pictures, video, sound, PDFs and text open inside the
   app, with − and + to zoom pictures and PDFs. Anything else downloads; on
   the phone, **Share** passes it to another app.
@@ -523,6 +544,11 @@ mount it, then refresh. Nothing was written to the SD card meanwhile.
   200 MB free).
 - *Upload failed. Check the connection*: the connection dropped; try again
   and keep the app open until it finishes.
+
+**Files shows icons instead of thumbnails**: install `python3-pil` (pictures)
+and `ffmpeg` (videos) on the server and restart it. Its log says which is
+missing when it starts. A file that couldn't be previewed once (damaged, or a
+format like HEIC) keeps its icon.
 
 **A video won't play in the app**: browsers can't play every format (many
 iPhone videos are HEVC). Use **Download** or **Share**.

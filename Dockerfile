@@ -2,7 +2,9 @@
 FROM python:3.12-slim
 
 # cryptography: phone notifications and Face ID for the Private folder.
-RUN pip install --no-cache-dir cryptography
+# pillow: picture thumbnails in Files. For video thumbnails too, add ffmpeg:
+#   RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir cryptography pillow
 
 WORKDIR /app
 COPY server.py webpush.py index.html sw.js icon.png ./
