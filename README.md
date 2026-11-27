@@ -8,6 +8,11 @@ It's one Python file with a single optional dependency, made to run privately
 over [Tailscale](https://tailscale.com) so it works from anywhere without
 opening your home network to the internet.
 
+**Just want to try it on a Linux computer?** Download the
+[desktop app](#desktop-app-linux-flatpak) from the
+[Releases page](https://github.com/HalfGlassEndless/pi-calendar/releases):
+no Raspberry Pi needed to start.
+
 <p>
   <img src="docs/screenshots/today.jpg" width="200" alt="Today: overdue and important tasks, today's events, over a mountain wallpaper">
   <img src="docs/screenshots/calendar.jpg" width="200" alt="Month view with coloured event bars over an ocean wallpaper">
@@ -26,6 +31,7 @@ opening your home network to the internet.
 - [Requirements](#requirements)
 - [Install on a Raspberry Pi](#install-on-a-raspberry-pi)
 - [Running with Docker](#running-with-docker)
+- [Desktop app (Linux, flatpak)](#desktop-app-linux-flatpak)
 - [The https address (Tailscale serve)](#the-https-address-tailscale-serve)
 - [First start: your account](#first-start-your-account)
 - [On the iPhone or iPad](#on-the-iphone-or-ipad)
@@ -193,6 +199,36 @@ docker compose logs -f       # Ctrl+C to stop watching
   mount them into `/app`, e.g. `- ./icon.local.png:/app/icon.local.png:ro`
   and `- ./photos:/app/photos:ro`.
 - **Updating:** `git pull && docker compose up -d --build`.
+
+## Desktop app (Linux, flatpak)
+
+Pi Calendar also comes as a desktop app for Linux, so you can try it without a
+Raspberry Pi. Download `pi-calendar.flatpak` from the
+[latest release](https://github.com/HalfGlassEndless/pi-calendar/releases/latest),
+then:
+
+```bash
+flatpak install --user pi-calendar.flatpak
+```
+
+Open **Pi Calendar** from your app menu. The first time, it asks where to keep
+your calendar:
+
+- **On this computer:** it runs its own Pi Calendar in the background, only
+  reachable from this computer, with everything kept in
+  `~/.var/app/io.github.HalfGlassEndless.PiCalendar/`.
+- **On a Pi Calendar server you run:** paste your server's address (for
+  example `https://mypi.your-tailnet.ts.net:8443`) and it works like the phone app.
+
+Then you make your account, and a short tour shows you around. Its last page
+(also under the person icon) walks you through building your own server; a
+calendar kept on the computer can be moved onto it later. Switch between the
+two any time from the app's ☰ menu → **Change where it's kept…**.
+
+It needs [Flatpak](https://flatpak.org/setup/) with Flathub; the GNOME
+runtime it uses is downloaded automatically. To remove it and everything it
+kept: `flatpak uninstall --delete-data io.github.HalfGlassEndless.PiCalendar`.
+Building it yourself is covered in `flatpak/README.md`.
 
 ## The https address (Tailscale serve)
 
@@ -611,6 +647,7 @@ you did, what you expected, and that log.
 | `add-wallpapers.py` | Adds your own pictures to the wallpaper picker |
 | `pi-calendar.service.example` | systemd service to copy and edit |
 | `Dockerfile`, `compose.yaml` | Running it with Docker |
+| `flatpak/` | The Linux desktop app: its manifest, window and how to build a release |
 
 Made on the server as it runs (all ignored by git): `pi-calendar.db` (your
 data: never copy over it), `backups/`, `files/`, `wallpapers/`,
