@@ -1,0 +1,83 @@
+# Pi Calendar as a flatpak
+
+A desktop app anyone can install. The first time it opens, it asks where to
+keep the calendar:
+
+- **On this computer.** It runs its own Pi Calendar server in the background,
+  reachable only from this computer (127.0.0.1), with everything saved in the
+  app's own folder.
+- **On a Pi Calendar server you run.** They type the address of their own Pi
+  or home server, and it connects to that, like the phone app does.
+
+Either way, Pi Calendar then shows **Welcome to Pi Calendar**, where you make
+your account with a name, a password and the password again. After that it's
+**Sign in**. **Change where it's kept…** in the ☰ menu switches between the
+two; switching doesn't delete anything.
+
+Nothing in it points at anyone's server. It can't see your home folder, and it
+doesn't read your `~/.config/pi-calendar` or `PI_CAL_*` settings.
+
+| File | What it is |
+|---|---|
+| `io.github.HalfGlassEndless.PiCalendar.yml` | The manifest: runtime, sandbox permissions, and what to install where |
+| `pi-calendar-app.py` | The app: the first-run choice, its own server, and a GTK 4 window with WebKit |
+| `io.github.HalfGlassEndless.PiCalendar.desktop` | The app-menu entry |
+| `io.github.HalfGlassEndless.PiCalendar.metainfo.xml` | What software stores show about it |
+
+The server, the page and the icon come from the repository **through git**:
+only committed files go in, so anything gitignored (your data, photos,
+`icon.local.png`) can't end up in the flatpak. **Commit your changes before
+building**, or the flatpak gets the last committed version.
+
+## Build and install
+
+Once, install the SDK it builds with (about 850 MB):
+
+```bash
+flatpak install --user flathub org.gnome.Sdk//50
+```
+
+Then, from this folder, build it and install it for your user:
+
+```bash
+flatpak-builder --user --install --force-clean build-dir io.github.HalfGlassEndless.PiCalendar.yml
+```
+
+Run it (or find **Pi Calendar** in your app menu):
+
+```bash
+flatpak run io.github.HalfGlassEndless.PiCalendar
+```
+
+## A single file to post
+
+```bash
+flatpak-builder --repo=repo --force-clean build-dir io.github.HalfGlassEndless.PiCalendar.yml
+```
+
+```bash
+flatpak build-bundle repo pi-calendar.flatpak io.github.HalfGlassEndless.PiCalendar
+```
+
+Attach `pi-calendar.flatpak` to a GitHub release. People install it with
+`flatpak install --user pi-calendar.flatpak` (they need Flathub set up, for
+the GNOME runtime). For a published build, switch the manifest's git source
+from `path: ..` to the GitHub `url:` and a release `tag:` (there's an example
+in the manifest).
+
+## Good to know
+
+- Everything it keeps is in `~/.var/app/io.github.HalfGlassEndless.PiCalendar/`:
+  the calendar in `data/pi-calendar/` (with daily backups and the server's log),
+  sign-ins in `data/webkit/`, and the choice in `config/pi-calendar-app.json`.
+  Delete the whole folder to start completely fresh.
+- Its own server keeps running only while the window is open, so a calendar
+  kept "on this computer" is only reachable from this computer, and only while
+  the app is open. To use it from a phone, run Pi Calendar on a Pi or server
+  (see the main README) and choose **On a Pi Calendar server you run**.
+- Uploads use the desktop's file picker, so you can pick any file without
+  giving the app access to your home folder.
+- Not in the flatpak yet: picture thumbnails in Files (they need Pillow) and
+  phone-style push alerts (they don't work in this window).
+- To see or change what the sandbox allows: `flatpak info --show-permissions io.github.HalfGlassEndless.PiCalendar`,
+  or Flatseal.

@@ -1,0 +1,57 @@
+# The flatpak recipe ("manifest"). Build and install it with:
+#   flatpak-builder --user --install --force-clean build-dir io.github.HalfGlassEndless.PiCalendar.yml
+# See flatpak/README.md.
+
+# The app's name everywhere: reverse-DNS of somewhere you control.
+id: io.github.HalfGlassEndless.PiCalendar
+
+# The shared base it runs on. The GNOME one already has Python, GTK 4 and
+# WebKit, so this app bundles nothing but Pi Calendar's own files.
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk          # the same plus compilers; used only while building
+
+command: pi-calendar        # what `flatpak run` starts (in /app/bin)
+
+# The sandbox: everything not listed here is shut off. It can't see your
+# home folder; it keeps its own data in ~/.var/app/<id>.
+finish-args:
+  - --share=network                       # its own server on this computer, or one you run
+  - --share=ipc                           # needed by X11 apps
+  - --socket=wayland                      # draw a window...
+  - --socket=fallback-x11                 # ...or on X11 if there's no Wayland
+  - --device=dri                          # GPU, so pages scroll smoothly
+  - --filesystem=xdg-download             # save downloads to ~/Downloads
+
+modules:
+  - name: pi-calendar
+    buildsystem: simple     # no make/meson: just run these commands
+    build-commands:
+      # Everything the app installs goes under /app inside the flatpak.
+      - install -Dm755 pi-calendar-app.py /app/bin/pi-calendar
+      # The server and what it serves, next to each other as server.py expects.
+      - install -Dm644 -t /app/share/pi-calendar server/server.py server/webpush.py
+          server/index.html server/sw.js server/icon.png
+      - cp -r server/phone server/photos server/vendor /app/share/pi-calendar/
+      - install -Dm644 ${FLATPAK_ID}.desktop /app/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml /app/share/metainfo/${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 server/laptop/local.PiCalendar.png
+          /app/share/icons/hicolor/256x256/apps/${FLATPAK_ID}.png
+    sources:
+      # Pi Calendar itself, from git: only committed files, so nothing
+      # gitignored (your data, photos, icon.local.png) can end up inside.
+      # Uncommitted changes aren't included either: commit, then rebuild.
+      # To post it, point this at GitHub and a release tag instead:
+      #   url: https://github.com/HalfGlassEndless/pi-calendar.git
+      #   tag: v1.0.0
+      - type: git
+        path: ..
+        branch: main
+        dest: server
+      # The desktop app's own files, from this folder.
+      - type: file
+        path: pi-calendar-app.py
+      - type: file
+        path: io.github.HalfGlassEndless.PiCalendar.desktop
+      - type: file
+        path: io.github.HalfGlassEndless.PiCalendar.metainfo.xml

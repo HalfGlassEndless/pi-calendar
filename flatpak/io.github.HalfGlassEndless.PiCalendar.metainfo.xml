@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What software stores (GNOME Software, COSMIC Store, Flathub) show. -->
+<component type="desktop-application">
+  <id>io.github.HalfGlassEndless.PiCalendar</id>
+  <name>Pi Calendar</name>
+  <summary>Your self-hosted calendar, tasks, notes and files</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.halfglassendless">
+    <name>Pi Calendar contributors</name>
+  </developer>
+  <description>
+    <p>
+      A private calendar, to-do list, notes, checklists and file locker that
+      you keep yourself, with no cloud account.
+    </p>
+    <p>
+      Keep everything on this computer, or connect to a Pi Calendar server you
+      run on your own Raspberry Pi or home server so your phone can use it too.
+      The first time, you make your account with a name and a password.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.HalfGlassEndless.PiCalendar.desktop</launchable>
+  <url type="homepage">https://github.com/HalfGlassEndless/pi-calendar</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-11-27"/>
+  </releases>
+</component>

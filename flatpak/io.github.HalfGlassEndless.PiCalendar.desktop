@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pi Calendar
+Comment=Your self-hosted calendar, tasks, notes and files
+Exec=pi-calendar
+Icon=io.github.HalfGlassEndless.PiCalendar
+Terminal=false
+Categories=Office;Calendar;
+Keywords=reminders;tasks;todo;notes;
+StartupNotify=true
