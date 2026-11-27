@@ -23,6 +23,7 @@ import sys
 import threading
 import time as clock
 import uuid
+import zipfile
 from contextlib import closing
 from datetime import date, datetime, time, timedelta, timezone
 from http.cookies import SimpleCookie
@@ -1222,6 +1223,48 @@ def delete_entry(rel):
         forget_thumbs(path)
 
 
+def zip_members(folder_rel, names):
+    """What goes in a download of several things from one folder: (name in
+    the zip, real path) for each file and folder, folders with everything in
+    them. Hidden files (thumbnails, cut-off uploads) and shortcuts are left out."""
+    if not names:
+        raise FilesError("Nothing chosen to download.", 400)
+    folder = find_folder(folder_rel)
+    members = []
+    for name in names:
+        path = find_path("/".join(filter(None, (rel_text(folder), name))))
+        if path.parent != folder or path == private_folder() or is_top(path) \
+                or not os.path.lexists(path) or path.is_symlink():
+            raise FilesError(f"“{name}” isn't there any more.", 404)
+        if path.is_file():
+            members.append((path.name, path))
+            continue
+        members.append((path.name + "/", path))
+        for here, dirs, filenames in os.walk(path):
+            here = Path(here)
+            dirs[:] = sorted(d for d in dirs if not d.startswith(".") and not (here / d).is_symlink())
+            inside = here.relative_to(folder).as_posix()
+            members += [(f"{inside}/{d}/", here / d) for d in dirs]
+            members += [(f"{inside}/{f}", here / f) for f in sorted(filenames)
+                        if not f.startswith(".") and (here / f).is_file() and not (here / f).is_symlink()]
+    return members
+
+
+def write_zip(out, members):
+    """Write a zip to a stream that can't go backwards (the connection),
+    without compressing: pictures and videos don't get smaller, and it
+    keeps a Pi from working hard."""
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED, allowZip64=True) as archive:
+        for arcname, path in members:
+            if arcname.endswith("/"):
+                archive.writestr(zipfile.ZipInfo.from_file(path, arcname), b"")
+                continue
+            info = zipfile.ZipInfo.from_file(path, arcname)
+            info.compress_type = zipfile.ZIP_STORED
+            with open(path, "rb") as source, archive.open(info, "w") as target:
+                shutil.copyfileobj(source, target, CHUNK)
+
+
 def how_to_send(name):
     """(content type, show in the browser?) for a file. Pictures, video,
     sound, PDFs and plain text open in the browser; everything else downloads.
@@ -1860,6 +1903,32 @@ class Handler(BaseHTTPRequestHandler):
         ticket_ok(self.ticket())        # a long upload shouldn't end with Private locked
         self.send_json(file_entry(target), 201)
 
+    def send_zip(self):
+        """Several files or folders from one folder, as one .zip download."""
+        names = parse_qs(urlsplit(self.path).query).get("name", [])
+        try:
+            members = zip_members(self.asked("path"), names)
+        except FilesError as err:
+            return self.send_json({"error": str(err)}, err.status)
+        folder = self.asked("path").rstrip("/").split("/")[-1] or "Files"
+        name = (names[0] if len(names) == 1 else folder) + ".zip"
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(name)}")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        # Its size isn't known until it's written, so the end of the
+        # connection marks the end of the file.
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        try:
+            write_zip(self.wfile, members)
+        except (BrokenPipeError, ConnectionResetError):
+            pass                                    # they cancelled the download
+        except OSError as err:
+            print(f"Zip download stopped: {err}")
+
     def send_file(self, rel):
         """Send one file. Handles "just bytes 1000 to 1999" requests (Range),
         which phones need to play video and to resume downloads."""
@@ -1991,6 +2060,8 @@ class Handler(BaseHTTPRequestHandler):
             self.files_reply(lambda: list_folder(self.asked("path")))
         elif route == "/api/files/folders":
             self.files_reply(all_folders)
+        elif route == "/api/files/zip":
+            self.send_zip()
         elif route.startswith("/files/"):
             self.send_file(unquote(route.removeprefix("/files/")))
         elif route.startswith("/thumbs/"):

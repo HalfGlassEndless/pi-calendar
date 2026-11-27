@@ -946,8 +946,11 @@
     <div class="files-bar">
       <button class="primary" id="upload-btn">Upload a file</button>
       <button id="folder-btn">New folder</button>
-      <button id="select-btn">Move files</button>
+      <button id="select-btn">Select</button>
+      <button id="select-all-btn" hidden>Select all</button>
       <button class="primary" id="move-btn" hidden>Move…</button>
+      <button id="download-btn" hidden>Download</button>
+      <button class="danger" id="delete-btn" hidden>Delete</button>
       <button id="private-lock-btn" hidden>🔒 Lock</button>
       <button id="private-settings-btn" hidden>Face ID &amp; password</button>
       <span class="spacer"></span>
@@ -1263,7 +1266,8 @@
       <li>Upload from your phone or computer into folders (on a computer, drag
         and drop works too). Pictures, videos, music, PDFs and text open right
         in the app.</li>
-      <li>Move, rename, download, share and delete. The bar at the top shows
+      <li>Move, rename, download, share and delete. <b>Select</b> (or
+        <b>Select all</b>) works on several at once. The bar at the top shows
         where you are; tap a folder in it to jump back.</li>
       <li>🔒 <b>Private</b> is a locked folder for IDs and paperwork. It has its
         own password (and Face ID on an iPhone).</li>
@@ -3018,7 +3022,7 @@ let files = { path: null, entries: [], free: 0, total: 0, error: "", locked: fal
 let filesStale = true;                // ask the Pi again next time the tab draws
 let filesLoading = null;              // the folder being asked about right now
 let fileEditing = null;               // { entry, folder } open in the file dialog
-let selecting = false;                // "Move files" is on: tapping a row ticks it
+let selecting = false;                // "Select" is on: tapping a file or folder ticks it
 const picked = new Set();             // names ticked in the folder being shown
 const uploads = [];                   // files waiting, on their way, or just finished
 let sending = null;                   // the one on its way (they go one at a time)
@@ -3142,13 +3146,18 @@ function drawFiles() {
   [...picked].forEach((name) => { if (!files.entries.some((e) => e.name === name)) picked.delete(name); });
   $("upload-btn").disabled = $("folder-btn").disabled = !ok;
   $("upload-btn").hidden = $("folder-btn").hidden = selecting;
-  $("select-btn").hidden = !(ok && files.entries.some((e) => !e.private && !e.shared));
-  $("select-btn").textContent = selecting ? "Cancel" : "Move files";
-  $("move-btn").hidden = !selecting;
-  $("move-btn").disabled = !picked.size;
-  $("move-btn").textContent = picked.size ? `Move ${picked.size}…` : "Tick what to move";
-  $("private-lock-btn").hidden = $("private-settings-btn").hidden = !(ok && inPrivate(path));
-  $("files-space").textContent = ok ? `${niceSize(files.free)} free of ${niceSize(files.total)}` : "";
+  const choosable = ok ? selectable() : [];
+  $("select-btn").hidden = !choosable.length;
+  $("select-btn").textContent = selecting ? "Cancel" : "Select";
+  ["select-all-btn", "move-btn", "download-btn", "delete-btn"].forEach((id) => { $(id).hidden = !selecting; });
+  ["move-btn", "download-btn", "delete-btn"].forEach((id) => { $(id).disabled = !picked.size; });
+  $("select-all-btn").textContent = choosable.length && choosable.every((e) => picked.has(e.name))
+    ? "Select none" : "Select all";
+  $("private-lock-btn").hidden = $("private-settings-btn").hidden = selecting || !(ok && inPrivate(path));
+  $("files-space").textContent = selecting ? `${picked.size} selected`
+    : ok ? `${niceSize(files.free)} free of ${niceSize(files.total)}` : "";
+  $("files-hint").textContent = selecting ? "Tap files and folders to select them, then choose what to do with them."
+    : "Files are kept on the Pi. On the laptop you can also drag files onto this page.";
   if (!ready) list.append(el("div", "empty", "Loading…"));
   else if (files.locked) {
     const panel = el("div", "lock-panel");
@@ -3284,7 +3293,73 @@ function stopSelecting() {
   picked.clear();
 }
 
-// A row while "Move files" is on: the whole row ticks or unticks it
+// What can be ticked here: everything except the Shared and Private folders themselves
+function selectable() {
+  return files.entries.filter((e) => !e.private && !e.shared);
+}
+
+function selectAll() {
+  const names = selectable().map((e) => e.name);
+  const all = names.every((name) => picked.has(name));
+  picked.clear();
+  if (!all) names.forEach((name) => picked.add(name));
+  drawFiles();
+}
+
+async function deletePicked() {
+  const here = filesPath();
+  const chosen = files.entries.filter((e) => picked.has(e.name));
+  if (!chosen.length) return;
+  const folders = chosen.filter((e) => e.folder).length;
+  const what = chosen.length === 1 ? `${chosen[0].folder ? "the folder " : ""}“${chosen[0].name}”`
+    : `these ${chosen.length} things`;
+  const inside = !folders ? "" : chosen.length === 1 ? " and everything in it"
+    : ` (and everything in the ${folders === 1 ? "folder" : `${folders} folders`})`;
+  if (!confirm(`Delete ${what}${inside}? This can't be undone.`)) return;
+  const failed = [];
+  for (const entry of chosen) {
+    try {
+      await api("DELETE", `/api/files?path=${encodeURIComponent(joinPath(here, entry.name))}`);
+      picked.delete(entry.name);
+    } catch (err) {
+      if (err.locked) return refreshFiles();
+      failed.push(`“${entry.name}”: ${err.message}`);
+    }
+  }
+  // What was deleted is gone from the list; what wasn't stays ticked.
+  if (failed.length) alert(`Couldn't delete ${failed.join(" ")}`);
+  else stopSelecting();
+  refreshFiles();
+}
+
+// One file downloads as itself; several, or any folder, as one .zip.
+function downloadPicked() {
+  const here = filesPath();
+  const chosen = files.entries.filter((e) => picked.has(e.name));
+  if (!chosen.length) return;
+  let url, name;
+  if (chosen.length === 1 && !chosen[0].folder) {
+    url = fileUrl(joinPath(here, chosen[0].name), true);
+    name = chosen[0].name;
+  } else {
+    const query = new URLSearchParams({ path: here });
+    chosen.forEach((e) => query.append("name", e.name));
+    url = `/api/files/zip?${query}`;
+    name = `${chosen.length === 1 ? chosen[0].name : here.split("/").pop() || "Files"}.zip`;
+    if (url.length > 60000) {
+      alert("That's too many to download at once. Select fewer, or download the folder they're in.");
+      return;
+    }
+  }
+  const link = el("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+// A row while "Select" is on: the whole row ticks or unticks it
 function pickRow(entry) {
   const on = picked.has(entry.name);
   const row = el("div", "item" + (on ? " picked" : ""));
@@ -4529,6 +4604,9 @@ $("select-btn").addEventListener("click", () => {
   drawFiles();
 });
 $("move-btn").addEventListener("click", openMoveDialog);
+$("select-all-btn").addEventListener("click", selectAll);
+$("delete-btn").addEventListener("click", deletePicked);
+$("download-btn").addEventListener("click", downloadPicked);
 $("move-form").addEventListener("submit", movePicked);
 $("private-form").addEventListener("submit", submitPrivate);
 $("private-face").addEventListener("click", unlockWithFace);

@@ -72,7 +72,8 @@ no Raspberry Pi needed to start.
 - **Files:** upload from phone or laptop into folders on the server, shown as
   a grid of thumbnails or a list, with a tappable path and a Back button; open
   pictures, video, sound, PDFs and text inside the app with zoom; move,
-  rename, download, share and delete. Drag and drop on a laptop.
+  rename, download, share and delete, one at a time or several at once
+  (**Select**, **Select all**). Drag and drop on a laptop.
 - **People:** each person signs in and has their own space. Tick **👥 Shared**
   on an event, task, note or list and everyone sees it, labelled with who
   added it. Files has a **Shared** folder everyone can use.
@@ -341,6 +342,9 @@ them over SSH, Samba or a file manager.
   folder in it to jump there, or **←** to go up one. The button at its right
   switches between pictures (grid) and a list; each device remembers its
   choice.
+- **Several at once:** **Select**, then tap files and folders to tick them
+  (or **Select all**), and **Move…**, **Download** or **Delete** them together.
+  One file downloads as itself; several, or a folder, come as one `.zip`.
 - **Thumbnails:** made the first time a picture or video is shown (so the
   first look at a big folder takes a moment) and kept in a hidden `.thumbs`
   folder next to the files. They stay on the same drive as the files, so a
@@ -360,7 +364,7 @@ app. Each person has their own, with their own password.
 
 - **Set it up:** tap **Private** in Files and choose a password (separate from
   your account password).
-- **Moving things in:** **Move files** (tick them, then **Move…**), or the ⋯
+- **Moving things in:** **Select** (tick them, then **Move…**), or the ⋯
   on a file → *Move to folder* → 🔒 Private. If it's locked, it asks you to unlock first, then finishes the
   move.
 - **It locks again** after 5 minutes without use, when you tap **🔒 Lock**,
