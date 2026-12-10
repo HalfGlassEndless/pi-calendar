@@ -439,7 +439,14 @@
   #cl-items { margin-top: 12px; }
   .cl-item { cursor: default; }
   .cl-item .body { cursor: pointer; }
-  .cl-item .remove { flex: none; color: var(--muted); padding: 2px 8px; }
+  .cl-item .remove, .cl-item .add-sub { flex: none; color: var(--muted); padding: 2px 8px; }
+  .cl-item .title { white-space: normal; overflow-wrap: anywhere; }
+  /* Sub-items: tucked in under their item, a little smaller */
+  .cl-sub { padding-left: 50px; padding-top: 7px; padding-bottom: 7px; font-size: 0.95rem; }
+  .item.cl-sub { border-top: 0; }
+  .cl-sub .check { width: 20px; height: 20px; font-size: 12px; line-height: 16px; }
+  .cl-sub-add { display: flex; gap: 6px; padding: 4px 14px 10px 50px; background: var(--card); }
+  .cl-sub-add input { flex: 1; min-width: 0; }
   #cl-clear-checked { margin-top: 14px; }
 
   /* ----- Files ----- */
@@ -1256,7 +1263,9 @@
         only between 8 AM and 10 PM.</li>
       <li><b>Notes</b> are for anything you want to keep.</li>
       <li><b>Lists</b> are checklists you use again and again, like groceries or
-        packing. <b>Reset</b> unticks everything, ready to use again.</li>
+        packing. Tap <b>＋</b> on an item to list things under it, like
+        “Costco” with “cat food” and “candy”. <b>Reset</b> unticks everything,
+        ready to use again.</li>
     </ul>
   </section>
   <section class="tour-page" hidden>
@@ -1586,6 +1595,8 @@ let calMode = "month";                // "month" or "week"
 let selected = isoDate(new Date());   // the selected day (and the week shown in Week)
 let currentList = "All";              // which list the Tasks tab shows
 let currentChecklist = null;          // id of the list open on the Lists tab
+let subOpen = null;                   // {list, index}: the item whose "add under it" box is open
+let subDraft = "";                    // what's typed in that box so far
 let showDone = false;
 let editing = null;                   // the item open in a dialog
 let me = null;                        // who is signed in: { id, name, admin, key }
@@ -2363,33 +2374,102 @@ function renderLists() {
 
   $("cl-title").textContent = c.title;
   const box = $("cl-items");
+  // The open "add under this item" box survives a redraw (the page asks the
+  // Pi for news every half minute), keeping what's typed and the cursor.
+  const subInput = $("cl-sub-new");
+  const typingSub = subInput && document.activeElement === subInput;
+  if (subInput) subDraft = subInput.value;
+  if (subOpen && (subOpen.list !== c.id || !c.items[subOpen.index])) subOpen = null;
   box.replaceChildren();
-  // Unchecked first, checked ones sink to the bottom (keeping their order)
-  const order = [...c.items.keys()].sort((a, b) => c.items[a].checked - c.items[b].checked);
-  order.forEach((index) => {
-    const item = c.items[index];
-    const row = el("div", "item cl-item" + (item.checked ? " done" : ""));
+
+  // One row: a check, the words, and buttons. `path` finds it in the items.
+  const makeRow = (item, path, isSub) => {
+    const row = el("div", "item cl-item" + (isSub ? " cl-sub" : "") + (item.checked ? " done" : ""));
     const check = el("button", "check", item.checked ? "✓" : "");
     check.setAttribute("aria-label", item.checked ? "Uncheck" : "Check");
     const body = el("span", "body");
     body.append(el("div", "title", item.text));
-    const toggle = () => updateChecklist(c, (items) => { items[index].checked = !items[index].checked; });
+    const toggle = () => updateChecklist(c, (items) => { const i = itemAt(items, path); i.checked = !i.checked; });
     check.addEventListener("click", toggle);
     body.addEventListener("click", toggle);
+    row.append(check, body);
+    if (!isSub) {
+      const add = el("button", "plain add-sub", "＋");
+      add.title = `Add things under ${item.text}`;
+      add.setAttribute("aria-label", add.title);
+      add.addEventListener("click", () => {
+        const same = subOpen && subOpen.list === c.id && subOpen.index === path[0];
+        subOpen = same ? null : { list: c.id, index: path[0] };
+        subDraft = "";
+        renderLists();
+        if (subOpen) $("cl-sub-new").focus();
+      });
+      row.append(add);
+    }
     const remove = el("button", "plain remove", "✕");
     remove.setAttribute("aria-label", `Remove ${item.text}`);
-    remove.addEventListener("click", () => updateChecklist(c, (items) => { items.splice(index, 1); }));
-    row.append(check, body, remove);
-    box.append(row);
+    remove.addEventListener("click", () => {
+      if (!isSub && subOpen && subOpen.list === c.id) subOpen = null;
+      updateChecklist(c, (items) => {
+        if (isSub) items[path[0]].subs.splice(path[1], 1);
+        else items.splice(path[0], 1);
+      });
+    });
+    row.append(remove);
+    return row;
+  };
+  // Unchecked first, checked ones sink to the bottom (keeping their order)
+  const sinkChecked = (list) => [...list.keys()].sort((a, b) => list[a].checked - list[b].checked);
+
+  sinkChecked(c.items).forEach((index) => {
+    const item = c.items[index];
+    box.append(makeRow(item, [index], false));
+    const subs = item.subs || [];
+    sinkChecked(subs).forEach((s) => box.append(makeRow(subs[s], [index, s], true)));
+    if (subOpen && subOpen.list === c.id && subOpen.index === index) {
+      const form = el("form", "cl-sub-add");
+      form.autocomplete = "off";
+      const input = el("input");
+      input.id = "cl-sub-new";
+      input.placeholder = `Add under ${item.text}`;
+      input.value = subDraft;
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { subOpen = null; subDraft = ""; renderLists(); }
+      });
+      const done = el("button", "", "Done");
+      done.type = "button";
+      done.addEventListener("click", () => { subOpen = null; subDraft = ""; renderLists(); });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        subDraft = "";
+        input.value = "";
+        await updateChecklist(c, (items) => {
+          const at = items[index];
+          at.subs = [...(at.subs || []), { text, checked: false }];
+        });
+        const again = $("cl-sub-new");
+        if (again) again.focus();
+      });
+      form.append(input, done);
+      box.append(form);
+      if (typingSub) input.focus();
+    }
   });
   if (!c.items.length) box.append(el("div", "empty", "Empty list. Add items above."));
-  $("cl-clear-checked").hidden = !c.items.some((i) => i.checked);
+  $("cl-clear-checked").hidden = !c.items.some((i) => i.checked || (i.subs || []).some((s) => s.checked));
+}
+
+// The item at [index] or the sub-item at [index, subIndex].
+function itemAt(items, path) {
+  return path.length > 1 ? items[path[0]].subs[path[1]] : items[path[0]];
 }
 
 // Change a checklist's items and save. The change shows right away;
 // the saved copy from the server replaces it a moment later.
 async function updateChecklist(c, change, title = c.title, shared = c.shared) {
-  const items = c.items.map((i) => ({ ...i }));
+  const items = c.items.map((i) => (i.subs ? { ...i, subs: i.subs.map((s) => ({ ...s })) } : { ...i }));
   change(items);
   Object.assign(c, { items, title, shared });
   render();
@@ -4350,7 +4430,7 @@ function renderSearch() {
       () => openTaskEditor(t)]),
     ...notes.filter((n) => has(n.tags, n.title, n.body)).map((n) => ["Note", noteHeading(n),
       "Edited " + shortDate(n.updated_at), () => openNoteEditor(n)]),
-    ...checklists.filter((c) => has([], c.title, ...c.items.map((i) => i.text))).map((c) => ["List", c.title,
+    ...checklists.filter((c) => has([], c.title, ...c.items.flatMap((i) => [i.text, ...(i.subs || []).map((s) => s.text)]))).map((c) => ["List", c.title,
       `${c.items.length} items`, () => { currentChecklist = c.id; location.hash = "#lists"; render(); }]),
   ];
   if (!results.length) {
@@ -4505,11 +4585,18 @@ $("name-form").addEventListener("submit", saveName);
 $("cl-add").addEventListener("submit", addChecklistItem);
 $("cl-reset").addEventListener("click", () => {
   const c = checklists.find((x) => x.id === currentChecklist);
-  if (c) updateChecklist(c, (items) => items.forEach((i) => { i.checked = false; }));
+  if (c) updateChecklist(c, (items) => items.forEach((i) => {
+    i.checked = false;
+    (i.subs || []).forEach((s) => { s.checked = false; });
+  }));
 });
 $("cl-clear-checked").addEventListener("click", () => {
   const c = checklists.find((x) => x.id === currentChecklist);
-  if (c) updateChecklist(c, (items) => items.splice(0, items.length, ...items.filter((i) => !i.checked)));
+  if (c) updateChecklist(c, (items) => {
+    const kept = items.filter((i) => !i.checked);
+    kept.forEach((i) => { if (i.subs) i.subs = i.subs.filter((s) => !s.checked); });
+    items.splice(0, items.length, ...kept);
+  });
 });
 $("cl-rename").addEventListener("click", () =>
   openNameDialog(checklists.find((x) => x.id === currentChecklist)));

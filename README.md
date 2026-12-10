@@ -68,7 +68,8 @@ no Raspberry Pi needed to start.
   starts with its own emoji, like `🎸 band`, uses that one.
 - **Tasks:** lists, due dates and times, alerts, and ★ important tasks that
   nag every 15 minutes while overdue (8 AM to 10 PM only).
-- **Notes** and **Lists** (reusable checklists like groceries or packing).
+- **Notes** and **Lists** (reusable checklists like groceries or packing; any
+  item can have sub-items, like "Costco" with "cat food" and "candy" under it).
 - **Files:** upload from phone or laptop into folders on the server, shown as
   a grid of thumbnails or a list, with a tappable path and a Back button; open
   pictures, video, sound, PDFs and text inside the app with zoom; move,

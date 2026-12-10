@@ -415,16 +415,27 @@ def clean_checklist(body):
     items = body.get("items", [])
     if not title:
         raise Invalid("Give the list a name.")
-    if not isinstance(items, list) or len(items) > 500:
-        raise Invalid("Bad request")
-    cleaned = []
-    for item in items:
-        if not isinstance(item, dict):
+    def clean_items(items, limit, nested):
+        if not isinstance(items, list) or len(items) > limit:
             raise Invalid("Bad request")
-        text = str(item.get("text", "")).strip()
-        if text:
-            cleaned.append({"text": text[:200], "checked": clean_bool(item.get("checked", False))})
-    return {"title": title[:100], "items": cleaned}
+        cleaned = []
+        for item in items:
+            if not isinstance(item, dict):
+                raise Invalid("Bad request")
+            text = str(item.get("text", "")).strip()
+            if not text:
+                continue
+            entry = {"text": text[:200], "checked": clean_bool(item.get("checked", False))}
+            # An item can hold its own short list one level down,
+            # like "Costco" with "cat food" and "candy" under it.
+            if nested and item.get("subs"):
+                subs = clean_items(item["subs"], 200, False)
+                if subs:
+                    entry["subs"] = subs
+            cleaned.append(entry)
+        return cleaned
+
+    return {"title": title[:100], "items": clean_items(items, 500, True)}
 
 
 def checklist_to_row(checklist):
